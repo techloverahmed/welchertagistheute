@@ -1,0 +1,91 @@
+import { Antwort, Fragen, L, Tabelle, inTagen } from '../components/ui'
+import { datum, differenz, ersterAdvent, gleich, istSchaltjahr, jahr, kurz, lang, ostern, plus, voll, wochentag } from '../lib/datum'
+
+import type { Seite } from '../lib/typen'
+
+const DC = { start: datum(2027, 1, 28), finale: datum(2027, 2, 14), folgen: 18 }
+
+function dschungelStand(d: Date) {
+  if (d < DC.start) return { text: `Das Dschungelcamp 2027 hat noch nicht begonnen.`, kurz: `Start ${inTagen(differenz(d, DC.start))}` }
+  if (d > DC.finale) return { text: 'Das Dschungelcamp 2027 ist vorbei.', kurz: 'beendet' }
+  const n = differenz(DC.start, d) + 1
+  return { text: `Heute ist Tag ${n} von ${DC.folgen} im Dschungelcamp 2027.`, kurz: `Tag ${n} von ${DC.folgen}` }
+}
+
+export const hub: Seite = {
+  pfad: '/tageszaehler/', kurz: 'Tageszähler', live: '2026-12-23',
+  titel: () => 'Tageszähler: Der wievielte Tag ist heute?',
+  beschreibung: () => 'Der wievielte Tag im Dschungelcamp, im Advent oder in der Fastenzeit ist heute? Alle Zähler mit aktuellem Stand und Countdown bis zum Start.',
+  h1: () => 'Tageszähler: Der wievielte Tag ist heute?',
+  inhalt: ({ heute: d }) => {
+    const naechstes = (f: (j: number) => Date) => { const x = f(jahr(d)); return x >= d ? x : f(jahr(d) + 1) }
+    const zeitraum = (name: string, start: (j: number) => Date, laenge: number, regel: string) => {
+      const lauf = [jahr(d) - 1, jahr(d)].map(start).find((s) => d >= s && differenz(s, d) < laenge)
+      const kommt = naechstes(start)
+      return [name, lauf ? <strong key="s">Tag {differenz(lauf, d) + 1} von {laenge}</strong> : `Start ${inTagen(differenz(d, kommt))}, am ${kurz(kommt)}`, regel]
+    }
+    const adventStart = ersterAdvent(jahr(d)), heiligabend = datum(jahr(d), 12, 24)
+    const imAdvent = d >= adventStart && d <= heiligabend
+    return <>
+      <p className="einleitung">Diese Zähler rechnen für heute, {voll(d)}. Läuft ein Zeitraum gerade, siehst du den aktuellen Tag. Sonst siehst du, wie lange es bis zum Start dauert.</p>
+      <section>
+        <h2>Alle Zähler auf einen Blick</h2>
+        <Tabelle kopf={['Zeitraum', 'Stand heute', 'So wird gezählt']} zeilen={[
+          [<L key="d" zu="/tageszaehler/dschungelcamp/">Dschungelcamp 2027</L>, dschungelStand(d).kurz, 'Tag 1 ist der 28. Januar 2027, der Abend der ersten Sendung'],
+          ['Advent', imAdvent ? <strong key="a">Tag {differenz(adventStart, d) + 1} von {differenz(adventStart, heiligabend) + 1}</strong> : `Start ${inTagen(differenz(d, naechstes(ersterAdvent)))}`, 'Vom 1. Advent bis Heiligabend'],
+          zeitraum('Rauhnächte', (j) => datum(j, 12, 25), 12, 'Zwölf Nächte ab der Nacht vom 24. auf den 25. Dezember. Je nach Region beginnt die Zählung schon am 21. Dezember.'),
+          zeitraum('Fastenzeit', (j) => plus(ostern(j), -46), 46, 'Von Aschermittwoch bis Karsamstag. Ohne die sechs Sonntage sind es 40 Fastentage.'),
+          zeitraum('Osterzeit', ostern, 50, 'Von Ostersonntag bis Pfingstsonntag'),
+          zeitraum('Eisheilige', (j) => datum(j, 5, 11), 5, 'Vom 11. bis 15. Mai: Mamertus, Pankratius, Servatius, Bonifatius, Sophie'),
+        ]} />
+      </section>
+      <section>
+        <h2>Countdown bis zu bekannten Terminen</h2>
+        <Tabelle kopf={['Termin', 'Datum', 'Tage']} zeilen={([
+          ['Heiligabend', naechstes((j) => datum(j, 12, 24))], ['Silvester', naechstes((j) => datum(j, 12, 31))], ['Valentinstag', naechstes((j) => datum(j, 2, 14))],
+          ['Rosenmontag', naechstes((j) => plus(ostern(j), -48))], ['Ostersonntag', naechstes(ostern)], ['Sommeranfang (21. Juni)', naechstes((j) => datum(j, 6, 21))],
+        ] as [string, Date][]).sort((a, b) => a[1].getTime() - b[1].getTime()).map(([n, t]) => [n, voll(t), differenz(d, t) || 'heute'])} />
+        <p>Für einen eigenen Termin nimmst du den <L zu="/datumsrechner/">Datumsrechner</L>.</p>
+      </section>
+      <section>
+        <h2>Zählt der erste Tag mit?</h2>
+        <p>Bei unseren Zählern ja. Der Starttag ist Tag 1, nicht Tag 0. Deshalb ist die Nummer des Tages immer um eins höher als die Zahl der vergangenen Tage. Beim Countdown zählen wir dagegen, wie oft es bis dahin noch Mitternacht wird.</p>
+        <p>Du suchst die Nummer des Tages im Kalenderjahr? Die steht unter <L zu="/tag-des-jahres/">Tag des Jahres</L>. {istSchaltjahr(jahr(d)) ? 'Das laufende Jahr hat 366 Tage.' : 'Das laufende Jahr hat 365 Tage.'}</p>
+      </section>
+    </>
+  },
+}
+
+export const dschungelcamp: Seite = {
+  pfad: '/tageszaehler/dschungelcamp/', kurz: 'Dschungelcamp', hub: '/tageszaehler/', live: '2026-12-23',
+  titel: () => 'Welcher Dschungelcamp-Tag ist heute? Dschungelcamp 2027',
+  beschreibung: (c) => `${dschungelStand(c.heute).text} Es läuft vom 28. Januar bis 14. Februar 2027 mit 18 Folgen. Mit Tageszähler und Sendeplan.`,
+  h1: () => 'Dschungelcamp: Welcher Tag ist heute?',
+  inhalt: ({ heute: d }) => {
+    const vor = d < DC.start, nach = d > DC.finale, n = differenz(DC.start, d) + 1
+    return <>
+      <Antwort d={d}>
+        <p className="gross">{vor ? <>Noch <strong>{differenz(d, DC.start)} {differenz(d, DC.start) === 1 ? 'Tag' : 'Tage'}</strong> bis zum Dschungelcamp 2027.</> : nach ? <>Das Dschungelcamp 2027 ist <strong>vorbei</strong>.</> : <>Heute ist <strong>Tag {n} von {DC.folgen}</strong> im Dschungelcamp.</>}</p>
+        <p>{vor ? `Los geht es am ${voll(DC.start)}, um 20:15 Uhr bei RTL und RTL+.` : nach ? `Das Finale lief am ${voll(DC.finale)}. Sobald die Termine der nächsten Staffel feststehen, startet der Zähler neu.` : gleich(d, DC.finale) ? 'Heute Abend um 20:15 Uhr läuft das Finale.' : `Die heutige Folge beginnt um 20:15 Uhr. Bis zum Finale ${differenz(d, DC.finale) === 1 ? 'ist es noch 1 Tag' : `sind es noch ${differenz(d, DC.finale)} Tage`}.`}</p>
+      </Antwort>
+      <section>
+        <h2>Sendeplan: alle 18 Tage im Dschungelcamp 2027</h2>
+        <Tabelle kopf={['Tag', 'Datum', 'Sendung']} zeilen={Array.from({ length: DC.folgen }, (_, i) => { const t = plus(DC.start, i); const h = gleich(t, d); return [h ? <strong key="t">Tag {i + 1} (heute)</strong> : `Tag ${i + 1}`, `${wochentag(t)}, ${lang(t)}`, i === 0 ? 'Auftakt, 20:15 Uhr' : i === 17 ? 'Finale, 20:15 Uhr' : 'Folge ' + (i + 1) + ', 20:15 Uhr'] })} />
+        <p>Am Montag, 15. Februar, folgt „Das große Wiedersehen“ um 20:15 Uhr. „Das Nachspiel“ ist für Sonntag, den 28. Februar 2027, angekündigt.</p>
+        <p className="klein-text">Quellen: <a href="https://www.prisma.de/news/tv/Dschungelcamp-2027-Kandidaten-Start-und-Sendetermine,58224712" rel="noopener">prisma</a> und <a href="https://www.stuttgarter-zeitung.de/panorama/jubilaeumsstaffel-rtl-verlaengert-dschungelcamp-auf-18-live-shows-79852546.html" rel="noopener">Stuttgarter Zeitung/dpa</a>, Stand 23. Dezember 2026. RTL kann den Sendeplan noch ändern.</p>
+      </section>
+      <section>
+        <h2>So zählen wir die Dschungeltage</h2>
+        <p>Tag 1 ist der Abend der ersten Sendung. Die Stars können schon vorher im Camp oder im Hotel sein, und in Australien ist es zur Sendezeit bereits der nächste Morgen. Unser Zähler richtet sich deshalb nach dem deutschen Sendedatum.</p>
+        <p>Weitere Zähler, etwa für Advent und Fastenzeit, stehen in der <L zu="/tageszaehler/">Übersicht der Tageszähler</L>.</p>
+      </section>
+      <Fragen liste={[
+        ['Wann beginnt das Dschungelcamp 2027?', 'Am Donnerstag, 28. Januar 2027, um 20:15 Uhr bei RTL.'],
+        ['Wann ist das Finale?', 'Am Sonntag, 14. Februar 2027. Das ist der 18. Tag nach unserer Zählung.'],
+        ['Wer moderiert das Dschungelcamp 2027?', 'Sonja Zietlow und Jan Köppen. Auch Dr. Bob ist wieder dabei.'],
+        ['Wer ist im Dschungelcamp 2027 dabei?', 'Mit Stand vom 23. Dezember 2026 hat RTL noch keine Teilnehmer bestätigt.'],
+      ]} />
+      <p className="klein-text">Diese Seite ist unabhängig und steht in keiner Verbindung zu RTL.</p>
+    </>
+  },
+}
