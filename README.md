@@ -5,7 +5,7 @@ Next.js-Website: Datum, Feiertage, Aktionstage, Datumsrechner und Tageszähler f
 - `npm install`, `npm run dev`, `npm test`, `npm run build`
 - `lib/datum.ts`, `lib/feiertage.ts`: Berechnungen (mit Tests in `tests/`)
 - `lib/aktionstage.ts`: Aktionstage mit Quelle, ein Eintrag pro Zeile
-- `lib/site.ts`: Betreiberangaben für Impressum und Datenschutz. Solange sie leer sind, stehen beide Seiten auf `noindex`.
+- `lib/site.ts`: Betreiberangaben für Impressum und Datenschutz. Solange sie leer sind, gibt es kein Impressum und keine Links darauf, und Datenschutz steht auf `noindex`. Nach dem Ausfüllen erscheint alles von selbst.
 
 ## Neue Seite veröffentlichen
 

@@ -2,7 +2,8 @@ export const SITE = 'https://welchertagistheute.net'
 export const NAME = 'Welcher Tag ist heute'
 export const GEPRUEFT = '23. Dezember 2026'
 
-// Betreiberangaben für Impressum und Datenschutz. Solange sie fehlen, bleibt die Impressum-Seite auf noindex.
+// Betreiberangaben für Impressum und Datenschutz. Sobald Name, Anschrift und
+// E-Mail eingetragen sind, erscheinen Impressum und alle Links darauf von selbst.
 export const BETREIBER = {
   name: '',
   anschrift: [] as string[],

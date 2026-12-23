@@ -1,4 +1,5 @@
 import { heuteInBerlin, iso } from './datum'
+import { betreiberVollstaendig } from './site'
 import type { Seite } from './typen'
 import { datumHeute, morgenSeite, start, tagDesJahresSeite } from '../seiten/heute'
 import { datumsrechner } from '../seiten/rechner'
@@ -14,7 +15,8 @@ export const ALLE: Seite[] = [
   feiertage.hub, feiertage.heuteFeiertag, feiertage.jahr2027, feiertage.silvester,
   aktionstage.hub, aktionstage.januar,
   zaehler.hub, zaehler.dschungelcamp,
-  recht.ueberUns, recht.methodik, recht.impressum, recht.datenschutz,
+  recht.ueberUns, recht.methodik, recht.datenschutz,
+  ...(betreiberVollstaendig ? [recht.impressum] : []),
 ]
 
 export const istLive = (s: Seite, heute = heuteInBerlin()) => s.live <= iso(heute)
