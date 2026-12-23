@@ -110,7 +110,15 @@ summary { cursor: pointer; padding: .7rem 0; font-weight: 600; }
 .fuss p { margin: 0; padding: .35rem 0; }
 .fuss a { color: #fff; display: inline-block; padding: .35rem 0; }
 
+.textknopf { background: none; font: inherit; padding: .35rem 0; text-decoration: underline; text-underline-offset: .18em; }
+.textknopf:hover { background: none; text-decoration-thickness: 2px; }
+.einwilligung { position: fixed; inset: auto 0 0; z-index: 1; background: var(--papier); border-top: 3px solid var(--wand); padding: 1rem 1.25rem; display: flex; flex-wrap: wrap; gap: .75rem 2rem; align-items: center; justify-content: center; font-size: .9375rem; line-height: 1.45; }
+.einwilligung[hidden] { display: none; }
+.einwilligung p { margin: 0; max-width: 38rem; }
+.einwilligung div { display: flex; gap: .75rem; }
+
 @media (max-width: 44rem) {
+  .einwilligung div, .einwilligung div button { flex: 1; }
   main .antwort { grid-template-columns: 1fr; padding: 1.5rem 1.25rem; gap: 1.5rem; margin-inline: -1.25rem; }
   .blatt { width: 13rem; margin-inline: auto; }
   .blatt-zahl { font-size: 7rem; }
@@ -124,4 +132,4 @@ summary { cursor: pointer; padding: .7rem 0; font-weight: 600; }
   .rechner label, .rechner button { width: 100%; }
   th, td { padding: .55rem .6rem; }
 }
-@media print { .kopf, .fuss, .verwandt, form, .krumen { display: none; } body { background: #fff; } }
+@media print { .kopf, .fuss, .verwandt, form, .krumen, .einwilligung { display: none; } body { background: #fff; } }

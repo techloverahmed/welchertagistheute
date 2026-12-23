@@ -11,3 +11,7 @@ export const BETREIBER = {
   telefon: '',
 }
 export const betreiberVollstaendig = Boolean(BETREIBER.name && BETREIBER.anschrift.length && BETREIBER.email)
+
+// Google Tag Manager. Wird erst nach Zustimmung im Banner geladen. Leer lassen schaltet Banner und Tracking ab.
+// Der Container enthält bereits die Analytics-ID G-LT4TJJJ090. Kein zusätzliches gtag.js einbauen, sonst zählen Aufrufe doppelt.
+export const GTM_ID = 'GTM-54V6WZ9M'
