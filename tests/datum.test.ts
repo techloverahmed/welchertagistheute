@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { datum, differenz, ersterAdvent, heuteInBerlin, iso, istSchaltjahr, kalenderwoche, lesen, mondphase, nterWochentag, ostern, plus, tagDesJahres, wochentag } from '../lib/datum.ts'
 import { feiertage, feiertageAm, KUERZEL } from '../lib/feiertage.ts'
+import { islamisch, islamischeTage, ramadan, ramadanListe } from '../lib/islam.ts'
 
 test('Berliner Tageswechsel im Winter und Sommer', () => {
   assert.equal(iso(heuteInBerlin(new Date('2026-12-23T22:59:59Z'))), '2026-12-23')
@@ -47,4 +48,13 @@ test('Feiertage 2027 wie bei DGB und Kalenderpedia', () => {
   const anzahl = Object.fromEntries(KUERZEL.map((l) => [l, feiertage(2027).filter((x) => x.laender.includes(l)).length]))
   assert.deepEqual(anzahl, { BW: 12, BY: 13, BE: 10, BB: 12, HB: 10, HH: 10, HE: 10, MV: 11, NI: 10, NW: 11, RP: 11, SL: 12, SN: 11, ST: 11, SH: 10, TH: 11 })
   assert.equal(feiertageAm(datum(2026, 12, 23)).length, 0)
+})
+test('Ramadan und islamischer Kalender (Umm al-Qura)', () => {
+  assert.deepEqual(ramadanListe(datum(2026, 1, 1), 3).map((r) => [iso(r.start), iso(r.fest)]), [['2026-02-18', '2026-03-20'], ['2027-02-08', '2027-03-09'], ['2028-01-28', '2028-02-26']])
+  for (const t of [datum(2027, 2, 7), datum(2027, 2, 8), datum(2027, 3, 8)]) assert.equal(iso(ramadan(t).start), '2027-02-08')
+  assert.equal(iso(ramadan(datum(2027, 3, 9)).start), '2028-01-28')
+  assert.deepEqual(islamisch(datum(2026, 6, 16)), { tag: 1, monat: 1, jahr: 1448 })
+  const t = Object.fromEntries(islamischeTage(datum(2026, 12, 25)).map((x) => [x.regel, iso(x.datum)]))
+  assert.equal(t['10. Dhu l-hiddscha'], '2027-05-16')
+  assert.equal(t['12. Rabi al-auwal'], '2027-08-14')
 })

@@ -1,6 +1,6 @@
 import { Antwort, Fragen, L, Tabelle, inTagen } from '../components/ui'
-import { datum, differenz, ersterAdvent, gleich, istSchaltjahr, jahr, kurz, lang, ostern, plus, voll, wochentag } from '../lib/datum'
-
+import { datum, differenz, ersterAdvent, gleich, iso, istSchaltjahr, jahr, kurz, lang, ostern, plus, voll, wochentag } from '../lib/datum'
+import { islamisch, islamischLang, islamischeTage, islamischerTag, ramadan as ramadanAb, ramadanListe } from '../lib/islam'
 import type { Seite } from '../lib/typen'
 
 const DC = { start: datum(2027, 1, 28), finale: datum(2027, 2, 14), folgen: 18 }
@@ -10,6 +10,13 @@ function dschungelStand(d: Date) {
   if (d > DC.finale) return { text: 'Das Dschungelcamp 2027 ist vorbei.', kurz: 'beendet' }
   const n = differenz(DC.start, d) + 1
   return { text: `Heute ist Tag ${n} von ${DC.folgen} im Dschungelcamp 2027.`, kurz: `Tag ${n} von ${DC.folgen}` }
+}
+
+function ramadanStand(d: Date) {
+  const r = ramadanAb(d)
+  if (d < r.start) return { text: `Der Ramadan ${r.jahr} beginnt voraussichtlich am ${voll(r.start)}.`, kurz: `Start ${inTagen(differenz(d, r.start))}, am ${kurz(r.start)}` }
+  const n = differenz(r.start, d) + 1
+  return { text: `Heute ist voraussichtlich der ${n}. Tag im Ramadan ${r.jahr}.`, kurz: `Tag ${n} von ${r.laenge}` }
 }
 
 export const hub: Seite = {
@@ -32,6 +39,7 @@ export const hub: Seite = {
         <h2>Alle Zähler auf einen Blick</h2>
         <Tabelle kopf={['Zeitraum', 'Stand heute', 'So wird gezählt']} zeilen={[
           [<L key="d" zu="/tageszaehler/dschungelcamp/">Dschungelcamp 2027</L>, dschungelStand(d).kurz, 'Tag 1 ist der 28. Januar 2027, der Abend der ersten Sendung'],
+          ...(iso(d) >= ramadan.live ? [[<L key="r" zu="/tageszaehler/ramadan/">Ramadan {ramadanAb(d).jahr}</L>, ramadanStand(d).kurz, 'Tag 1 ist der erste Fastentag, berechnet nach dem Umm-al-Qura-Kalender']] : []),
           ['Advent', imAdvent ? <strong key="a">Tag {differenz(adventStart, d) + 1} von {differenz(adventStart, heiligabend) + 1}</strong> : `Start ${inTagen(differenz(d, naechstes(ersterAdvent)))}`, 'Vom 1. Advent bis Heiligabend'],
           zeitraum('Rauhnächte', (j) => datum(j, 12, 25), 12, 'Zwölf Nächte ab der Nacht vom 24. auf den 25. Dezember. Je nach Region beginnt die Zählung schon am 21. Dezember.'),
           zeitraum('Fastenzeit', (j) => plus(ostern(j), -46), 46, 'Von Aschermittwoch bis Karsamstag. Ohne die sechs Sonntage sind es 40 Fastentage.'),
@@ -86,6 +94,55 @@ export const dschungelcamp: Seite = {
         ['Wer ist im Dschungelcamp 2027 dabei?', 'Mit Stand vom 23. Dezember 2026 hat RTL noch keine Teilnehmer bestätigt.'],
       ]} />
       <p className="klein-text">Diese Seite ist unabhängig und steht in keiner Verbindung zu RTL.</p>
+    </>
+  },
+}
+
+export const ramadan: Seite = {
+  pfad: '/tageszaehler/ramadan/', kurz: 'Ramadan', hub: '/tageszaehler/', live: '2026-12-25',
+  titel: (c) => `Welcher Ramadan-Tag ist heute? Ramadan ${ramadanAb(c.heute).jahr}`,
+  beschreibung: (c) => { const r = ramadanAb(c.heute); return `${ramadanStand(c.heute).text} Mit Tageszähler, Kalender bis zum ${lang(r.ende)} und dem heutigen islamischen Datum.` },
+  h1: () => 'Ramadan: Welcher Tag ist heute?',
+  inhalt: ({ heute: d }) => {
+    const r = ramadanAb(d), laeuft = d >= r.start, n = differenz(r.start, d) + 1, rest = differenz(d, r.start)
+    const i = islamisch(d), fest = i.monat === 10 && i.tag <= 3, besonders = islamischerTag(d)
+    const qadr = plus(r.start, 26), zweiTage = (t: Date) => `${wochentag(plus(t, -1)).slice(0, 2)}, ${kurz(plus(t, -1))}, abends`
+    return <>
+      <Antwort d={d} daten={[['Islamisches Datum', islamischLang(d)], ['Erster Fastentag', kurz(r.start)], ['Ramadanfest', kurz(r.fest)]]}>
+        <p className="gross">{laeuft ? <>Heute ist <strong>Tag {n} von {r.laenge}</strong> im Ramadan {r.jahr}.</> : fest ? <>Der Ramadan ist vorbei. Heute ist der <strong>{i.tag}. Tag des Ramadanfests</strong>.</> : <>Noch <strong>{rest} {rest === 1 ? 'Tag' : 'Tage'}</strong> bis zum Ramadan {r.jahr}.</>}</p>
+        <p>{laeuft ? (gleich(d, r.ende) ? `Es ist voraussichtlich der letzte Fastentag. Morgen, am ${voll(r.fest)}, beginnt das Ramadanfest.` : `Der letzte Fastentag ist voraussichtlich ${voll(r.ende)}.`) : `${fest ? 'Der nächste Ramadan beginnt' : 'Der erste Fastentag ist'} voraussichtlich am ${voll(r.start)}.`} Je nach Gemeinde kann sich der Termin um einen Tag verschieben.</p>
+      </Antwort>
+      <section>
+        <h2>Ramadan-Kalender {r.jahr}: alle Fastentage</h2>
+        <Tabelle kopf={['Tag', 'Datum', 'Hinweis']} zeilen={Array.from({ length: r.laenge }, (_, k) => { const t = plus(r.start, k); return [gleich(t, d) ? <strong key="t">Tag {k + 1} (heute)</strong> : `Tag\u00a0${k + 1}`, `${wochentag(t).slice(0, 2)},\u00a0${kurz(t)}`, k === 0 ? 'Erster Fastentag' : k === 25 ? 'Am Abend beginnt die Nacht der Bestimmung' : k === r.laenge - 1 ? 'Letzter Fastentag' : ''] })} />
+        <p>Danach folgt das Ramadanfest, auch Zuckerfest genannt, vom {lang(r.fest)} bis {lang(plus(r.fest, 2))}. Ein islamischer Monat hat 29 oder 30 Tage. {r.laenge === 29 ? 'Wird die Mondsichel am 29. Abend nicht gesehen, fasten manche Gemeinden einen Tag länger.' : 'Wird die Mondsichel schon am 29. Abend gesehen, endet das Fasten in manchen Gemeinden einen Tag früher.'}</p>
+        <p className="klein-text">Berechnet nach dem <a href="https://webspace.science.uu.nl/~gent0113/islam/ummalqura_principal.htm" rel="noopener">Umm-al-Qura-Kalender</a> (Universität Utrecht). Für 2027 nennt auch der <a href="https://www.milliyet.com.tr/ramazan/29-gunluk-ramazan-ne-zaman-basliyor-2027-ramazan-ayinin-ilk-sahur-kadir-gecesi-ve-bayram-tarihleri-7726082" rel="noopener">Kalender der türkischen Religionsbehörde Diyanet</a> den 8. Februar bis 8. März.</p>
+      </section>
+      <section>
+        <h2>Welcher Tag ist heute im islamischen Kalender?</h2>
+        <p>Heute, am {voll(d)}, ist der <strong>{islamischLang(d)}</strong>. {besonders ? `Auf dieses Datum fällt: ${besonders.name}.` : 'Auf dieses Datum fällt keiner der Tage aus der Liste unten.'} Im Islam beginnt der neue Tag mit dem Sonnenuntergang. Nach Sonnenuntergang gilt also schon das nächste islamische Datum.</p>
+        <h3>Die nächsten besonderen Tage im Islam</h3>
+        <Tabelle kopf={['Anlass', 'Voraussichtlich']} zeilen={islamischeTage(d).map((t) => [<>{t.name}<small>{t.regel}</small></>, t.nacht ? zweiTage(t.datum) : `${wochentag(t.datum).slice(0, 2)}, ${kurz(t.datum)}`])} />
+        <p>Alle Termine sind berechnet. Nicht jede Glaubensrichtung begeht alle diese Tage, und manche nutzen andere Daten.</p>
+      </section>
+      <section>
+        <h2>Warum beginnt der Ramadan nicht überall am selben Tag?</h2>
+        <p>Der Monat beginnt mit der neuen Mondsichel. Manche Länder und Gemeinden warten, bis sie tatsächlich gesehen wird. Andere legen den Termin vorab durch Berechnung fest. So kommt es zu einem Tag Unterschied.</p>
+        <p>2026 war das gut zu sehen: In Saudi-Arabien begann der Ramadan am 18. Februar, der Koordinationsrat der Muslime in Deutschland nannte den 19. Februar. Verbindlich für dich ist der Termin deiner Moscheegemeinde.</p>
+        <p className="klein-text">Quellen: <a href="https://www.zdfheute.de/panorama/ramadan-regeln-islam-100.html" rel="noopener">ZDFheute</a> und <a href="https://www.moroccoworldnews.com/2026/02/279177/ramadan-2026-officially-starts-in-germany-on-thursday/" rel="noopener">Morocco World News</a> mit den Angaben des Koordinationsrats.</p>
+      </section>
+      <section>
+        <h2>Wann ist Ramadan in den nächsten Jahren?</h2>
+        <Tabelle titel="Ramadan in den nächsten Jahren" kopf={['Beginn', 'Ende', 'Fest ab']} zeilen={ramadanListe(d, 4).map((x) => [kurz(x.start), kurz(x.ende), kurz(x.fest)])} />
+        <p>Das islamische Jahr richtet sich nach dem Mond und hat 354 oder 355 Tage. Deshalb rückt der Ramadan in unserem Kalender jedes Jahr um etwa elf Tage nach vorn.</p>
+      </section>
+      <Fragen liste={[
+        [`Wann beginnt der Ramadan ${r.jahr}?`, `Voraussichtlich am ${voll(r.start)}. Das erste Nachtgebet, das Tarawih, wird am Abend davor gebetet.`],
+        [`Wann ist das Zuckerfest ${r.jahr}?`, `Voraussichtlich ab ${voll(r.fest)}. Es dauert drei Tage und ist in Deutschland kein gesetzlicher Feiertag.`],
+        [`Wann ist die Nacht der Bestimmung ${r.jahr}?`, `Meist wird sie in der Nacht zum 27. Ramadan begangen. Das ist voraussichtlich die Nacht vom ${lang(plus(qadr, -1))} auf den ${lang(qadr)}.`],
+        ['Von wann bis wann wird gefastet?', 'Jeden Tag von der Morgendämmerung bis zum Sonnenuntergang. Die genauen Zeiten hängen vom Ort ab und stehen im Gebetskalender deiner Moschee.'],
+        ['Wer muss nicht fasten?', 'Ausgenommen sind unter anderem Kinder, Kranke, Schwangere, Stillende, ältere Menschen und Reisende.'],
+      ]} />
     </>
   },
 }
