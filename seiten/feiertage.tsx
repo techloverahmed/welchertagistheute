@@ -1,5 +1,5 @@
 import { Antwort, Fragen, L, Tabelle, Zeit, inTagen } from '../components/ui'
-import { datum, differenz, gleich, jahr, kurz, lang, plus, voll, wochentag } from '../lib/datum'
+import { datum, differenz, gleich, iso, jahr, kurz, lang, ostern, plus, voll, wochentag } from '../lib/datum'
 import { KUERZEL, LAENDER, bundesweit, feiertage, feiertageAT, feiertageAm, festtageAm, kommende, wo } from '../lib/feiertage'
 import type { Seite } from '../lib/typen'
 
@@ -27,6 +27,7 @@ export const hub: Seite = {
         <h2>Feiertage, die nur in einzelnen Ländern gelten</h2>
         <Tabelle kopf={['Feiertag', 'Datum', 'Bundesländer']} zeilen={liste.filter((f) => !bundesweit(f)).map((f) => [f.name, `${wochentag(f.datum).slice(0, 2)}, ${kurz(f.datum)}`, <>{wo(f)}{f.hinweis && <small>{f.hinweis}</small>}</>])} />
         <p>In Augsburg ist zusätzlich der 8. August frei. Das Hohe Friedensfest gilt nur im Stadtgebiet.</p>
+        {iso(heute) >= karneval.live && <p>Kein gesetzlicher Feiertag, aber in vielen Orten Ausnahmezustand: <L zu="/feiertage/karneval/">Wann ist Karneval?</L></p>}
         <p>Mit Brückentagen und Kalender-Download geht es weiter zu den <L zu="/feiertage/2027/">Feiertagen 2027</L>.</p>
       </section>
       <section>
@@ -182,6 +183,74 @@ export const silvester: Seite = {
         <p>Übliche Raketen und Böller sind für Erwachsene am 31. Dezember und am 1. Januar erlaubt. Verkauft werden sie nur an den letzten drei Werktagen des Jahres. In der Nähe von Kirchen, Krankenhäusern, Kinder- und Altenheimen ist das Zünden verboten. Viele Städte haben zusätzliche Verbotszonen.</p>
         <p className="klein-text">Stand: Dezember 2026, Quelle: <a href="https://www.oekotest.de/geld-versicherungen/silvester-2026-sollte-das-feuerwerk-verboten-werden_602427_1.html" rel="noopener">ÖKO-TEST</a>. Maßgeblich sind das Sprengstoffrecht und die Regeln deiner Stadt.</p>
       </section>
+    </>
+  },
+}
+
+// Abstand zum Ostersonntag in Tagen
+const NAERRISCH: [number, string, string][] = [
+  [-52, 'Weiberfastnacht', 'Beginn des Straßenkarnevals im Rheinland, auch Altweiber genannt'],
+  [-51, 'Karnevalsfreitag', 'Sitzungen und Partys'],
+  [-50, 'Karnevalssamstag', 'Umzüge in vielen Stadtteilen und Orten'],
+  [-49, 'Karnevalssonntag', 'Umzüge, auch Tulpensonntag genannt'],
+  [-48, 'Rosenmontag', 'Höhepunkt mit den großen Zügen in Köln, Düsseldorf und Mainz'],
+  [-47, 'Faschingsdienstag', 'Letzter Tag, auch Fastnachtsdienstag oder Veilchendienstag genannt'],
+  [-46, 'Aschermittwoch', 'Karneval ist vorbei, die Fastenzeit beginnt'],
+]
+/** Karneval des Jahres, ab Aschermittwoch der des nächsten Jahres. */
+function karnevalStand(d: Date) {
+  const j = d < plus(ostern(jahr(d)), -46) ? jahr(d) : jahr(d) + 1, o = ostern(j)
+  return { j, o, weiber: plus(o, -52), rosen: plus(o, -48), ascher: plus(o, -46), heute: NAERRISCH.find(([n]) => gleich(plus(o, n), d))?.[1] }
+}
+
+export const karneval: Seite = {
+  pfad: '/feiertage/karneval/', kurz: 'Karneval', hub: '/feiertage/', live: '2026-12-26',
+  titel: (c) => `Karneval ${karnevalStand(c.heute).j}: Datum und Bedeutung`,
+  beschreibung: (c) => { const k = karnevalStand(c.heute); return `Karneval ${k.j} geht von Weiberfastnacht am ${lang(k.weiber)} bis Faschingsdienstag am ${lang(plus(k.ascher, -1))}. Rosenmontag ist der ${lang(k.rosen)}.` },
+  h1: () => 'Wann ist Karneval?',
+  inhalt: ({ heute: d }) => {
+    const k = karnevalStand(d), rest = differenz(d, k.rosen), aschermittwoch = gleich(d, plus(ostern(jahr(d)), -46))
+    return <>
+      <Antwort d={k.heute ? d : k.rosen} daten={[['Weiberfastnacht', kurz(k.weiber)], ['Rosenmontag', kurz(k.rosen)], ['Aschermittwoch', kurz(k.ascher)]]}>
+        <p className="gross">{k.heute ? <><strong>Ja, heute ist Karneval:</strong> {k.heute}.</> : <>Karneval {k.j} ist vom <strong>{lang(k.weiber)}</strong> bis <strong>{lang(plus(k.ascher, -1))}</strong>.</>}</p>
+        <p>{k.heute ? rest === -1 ? 'Es ist der letzte Karnevalstag.' : `Gefeiert wird bis ${voll(plus(k.ascher, -1))}.` : `${aschermittwoch ? 'Heute ist Aschermittwoch, der Karneval ist vorbei.' : 'Heute ist kein Karnevalstag.'}`} Der Rosenmontag {rest === 0 ? 'ist heute' : rest < 0 ? `war am ${voll(k.rosen)}` : `ist am ${voll(k.rosen)}, ${inTagen(rest)}`}.</p>
+      </Antwort>
+      <section>
+        <h2>Alle Karnevalstage {k.j}</h2>
+        <Tabelle kopf={['Tag', 'Datum']} zeilen={NAERRISCH.map(([n, name, text]) => { const t = plus(k.o, n); return [<><strong>{name}{gleich(t, d) && ' (heute)'}</strong><small>{text}</small></>, `${wochentag(t).slice(0, 2)},\u00a0${kurz(t)}`] })} />
+        {k.j === 2027 && <>
+          <p>Der Kölner Rosenmontagszug startet 2027 laut Programm um 10 Uhr, das Motto lautet „Morje es, wat do drus mähs!“. In Düsseldorf heißt das Motto „Karneval – grenzenlos vereint“.</p>
+          <p className="klein-text">Quellen: <a href="https://www.koeln.de/karneval/rosenmontagszug-koeln" rel="noopener">koeln.de</a> und <a href="https://www.visitduesseldorf.de/event/rosenmontagszug-90ada89aad" rel="noopener">Visit Düsseldorf</a>, Stand 25. Dezember 2026. Prüfe Uhrzeit und Zugweg kurz vorher noch einmal.</p>
+        </>}
+      </section>
+      <section>
+        <h2>Wann ist Karneval in den nächsten Jahren?</h2>
+        <Tabelle titel="Karneval in den nächsten Jahren" kopf={['Rosenmontag', 'Aschermittwoch']} zeilen={[0, 1, 2, 3, 4, 5].map((n) => { const o = ostern(k.j + n); return [<><strong>{kurz(plus(o, -48))}</strong><small>Weiberfastnacht: {kurz(plus(o, -52))}</small></>, kurz(plus(o, -46))] })} />
+        <p className="klein-text">Selbst berechnet und mit den Terminen von <a href="https://www.koeln.de/karneval/wann-ist-karneval/" rel="noopener">koeln.de</a> bis 2032 abgeglichen.</p>
+      </section>
+      <section>
+        <h2>Wie wird das Datum berechnet?</h2>
+        <p>Karneval hängt an Ostern. Ostersonntag ist der erste Sonntag nach dem ersten Vollmond im Frühling. Von dort zählst du 46 Tage zurück und bist beim Aschermittwoch. Der Rosenmontag liegt 48 Tage vor Ostersonntag, Weiberfastnacht 52 Tage.</p>
+        <p>Für {k.j} heißt das: Ostersonntag ist am {lang(k.o)}, also ist Rosenmontag am {lang(k.rosen)}. Die Karnevalssession beginnt dagegen immer am 11. November um 11:11 Uhr.</p>
+      </section>
+      <section>
+        <h2>Ist Rosenmontag ein Feiertag?</h2>
+        <p>Nein. Weder Weiberfastnacht noch Rosenmontag noch Faschingsdienstag sind in einem Bundesland gesetzliche Feiertage. In den Hochburgen geben trotzdem viele Arbeitgeber frei.</p>
+        <p>Einen Anspruch auf den freien Tag kann es durch Arbeitsvertrag, Tarifvertrag oder Betriebsvereinbarung geben. Auch eine betriebliche Übung zählt: In der Regel genügt es, wenn der Arbeitgeber drei Jahre hintereinander ohne Vorbehalt freigegeben hat.</p>
+        <p className="klein-text">Quelle: <a href="https://www.ihk.de/koeln/hauptnavigation/recht-steuern/rosenmontag-5204174" rel="noopener">IHK Köln</a>. Welche Tage wirklich frei sind, steht in der <L zu="/feiertage/">Übersicht der Feiertage</L>.</p>
+      </section>
+      <section>
+        <h2>Was bedeutet Karneval?</h2>
+        <p>Karneval ist das Feiern vor der Fastenzeit, die am Aschermittwoch beginnt und bis Ostern dauert. Das Wort kommt vermutlich vom lateinischen „carne vale“ oder „carne levare“, also etwa „Fleisch, leb wohl“ oder „Fleisch wegnehmen“. Sicher ist die Herkunft nicht.</p>
+        <p>Karneval sagt man vor allem im Rheinland. In Bayern, Österreich und Sachsen heißt es meist Fasching, im Südwesten und in Mainz Fastnacht.</p>
+        <p className="klein-text">Quellen: <a href="https://www.zdfheute.de/panorama/karneval-fastnacht-begriff-100.html" rel="noopener">ZDFheute</a> und <a href="https://sonntagsblatt.de/artikel/kultur/fasching-karneval-fastnacht-ueber-die-bedeutung-der-verschiedenen-begriffe" rel="noopener">Sonntagsblatt</a>.</p>
+      </section>
+      <Fragen liste={[
+        ['Ist heute Fasching?', k.heute ? `Ja, heute ist ${k.heute}.` : `Nein. Die närrischen Tage ${k.j} beginnen am ${voll(k.weiber)}.`],
+        [`Wann ist Rosenmontag ${k.j}?`, `Am ${voll(k.rosen)}.`],
+        [`Wann ist Aschermittwoch ${k.j}?`, `Am ${voll(k.ascher)}. An diesem Tag ist der Karneval vorbei.`],
+        ['Wann beginnt die fünfte Jahreszeit?', 'Am 11. November um 11:11 Uhr. Der Straßenkarneval folgt erst im Februar oder März.'],
+      ]} />
     </>
   },
 }

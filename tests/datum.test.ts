@@ -58,3 +58,6 @@ test('Ramadan und islamischer Kalender (Umm al-Qura)', () => {
   assert.equal(t['10. Dhu l-hiddscha'], '2027-05-16')
   assert.equal(t['12. Rabi al-auwal'], '2027-08-14')
 })
+test('Karneval', () => {
+  assert.deepEqual([2027, 2028, 2029, 2030, 2031, 2032].map((j) => iso(plus(ostern(j), -48))), ['2027-02-08', '2028-02-28', '2029-02-12', '2030-03-04', '2031-02-24', '2032-02-09'])
+})

@@ -12,7 +12,7 @@ import * as recht from '../seiten/recht'
 // sie erreichbar ist und in Menü, Silo-Links und Sitemap erscheint.
 export const ALLE: Seite[] = [
   start, datumHeute, tagDesJahresSeite, morgenSeite, datumsrechner,
-  feiertage.hub, feiertage.heuteFeiertag, feiertage.jahr2027, feiertage.silvester,
+  feiertage.hub, feiertage.heuteFeiertag, feiertage.jahr2027, feiertage.silvester, feiertage.karneval,
   aktionstage.hub, aktionstage.januar,
   zaehler.hub, zaehler.dschungelcamp, zaehler.ramadan,
   recht.ueberUns, recht.methodik, recht.datenschutz,
