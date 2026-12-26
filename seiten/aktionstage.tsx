@@ -1,5 +1,5 @@
 import { Aktionen, Antwort, Fragen, L, Tabelle } from '../components/ui'
-import { MONATE, gleich, iso, jahr, lang, monat, plus, voll, wochentag } from '../lib/datum'
+import { MONATE, datum, differenz, gleich, iso, jahr, lang, monat, plus, voll, wochentag } from '../lib/datum'
 import { ANZAHL, QUELLEN, aktionstageAm, monatsliste, offiziell } from '../lib/aktionstage'
 import type { Seite } from '../lib/typen'
 
@@ -19,7 +19,7 @@ export const hub: Seite = {
       <section>
         <h2>Die nächsten 14 Tage</h2>
         <Tabelle kopf={['Datum', 'Aktionstage']} zeilen={Array.from({ length: 14 }, (_, i) => plus(d, i + 1)).map((t) => [voll(t), aktionstageAm(t).map((a) => a.name).join(', ') || 'Noch kein geprüfter Eintrag'])} />
-        <p>Den kompletten ersten Monat des Jahres zeigt die Seite <L zu="/aktionstage/januar/">Aktionstage im Januar</L>.</p>
+        <p>Den kompletten ersten Monat des Jahres zeigt die Seite <L zu="/aktionstage/januar/">Aktionstage im Januar</L>.{iso(d) >= gegenteiltag.live && <> Mehr über einen besonders bekannten Tag liest du unter <L zu="/aktionstage/gegenteiltag/">Wann ist Gegenteiltag?</L></>}</p>
       </section>
       <section>
         <h2>Welttage der Vereinten Nationen {j}</h2>
@@ -69,11 +69,71 @@ export const januar: Seite = {
         ))}
       </section>
       <Fragen liste={[
-        ['Wann ist Gegenteiltag?', 'Am 25. Januar. Das Datum steht in vielen Kalendern, einen offiziellen Beschluss oder bekannten Erfinder gibt es nicht.'],
+        ['Wann ist Gegenteiltag?', <>Am 25. Januar. Das Datum steht in vielen Kalendern, einen offiziellen Beschluss oder bekannten Erfinder gibt es nicht.{iso(heute) >= gegenteiltag.live && <> Mehr dazu: <L zu="/aktionstage/gegenteiltag/">Gegenteiltag</L>.</>}</>],
         ['Warum ist der 27. Januar ein Gedenktag?', 'Am 27. Januar 1945 befreite die Rote Armee das Konzentrationslager Auschwitz. In Deutschland ist der Tag seit 1996 dem Gedenken an die Opfer des Nationalsozialismus gewidmet. Arbeitsfrei ist er nicht.'],
         ['Welcher Feiertag ist im Januar?', <>Neujahr am 1. Januar gilt bundesweit. Heilige Drei Könige am 6. Januar ist nur in Baden-Württemberg, Bayern und Sachsen-Anhalt frei. Mehr dazu unter <L zu="/feiertage/">Feiertage in Deutschland</L>.</>],
       ]} />
       <p>Den Aktionstag von heute findest du in der <L zu="/aktionstage/">Übersicht der Aktionstage</L>.</p>
+    </>
+  },
+}
+
+const gegenteilAb = (d: Date) => { const t = datum(jahr(d), 1, 25); return t >= d ? t : datum(jahr(d) + 1, 1, 25) }
+
+export const gegenteiltag: Seite = {
+  pfad: '/aktionstage/gegenteiltag/', kurz: 'Gegenteiltag', hub: '/aktionstage/', live: '2026-12-27',
+  titel: (c) => `Gegenteiltag ${jahr(gegenteilAb(c.heute))}: Datum und Herkunft`,
+  beschreibung: (c) => { const t = gegenteilAb(c.heute); return `Der Gegenteiltag ist am 25. Januar, ${jahr(t)} ist das ein ${wochentag(t)}. Was dahintersteckt, was über die Herkunft bekannt ist und Ideen zum Mitmachen.` },
+  h1: () => 'Wann ist Gegenteiltag?',
+  inhalt: ({ heute: d }) => {
+    const t = gegenteilAb(d), rest = differenz(d, t), j = jahr(t)
+    return <>
+      <Antwort d={t}>
+        <p className="gross">{rest === 0 ? <><strong>Heute ist Gegenteiltag.</strong> Oder eben nicht.</> : <>Der Gegenteiltag ist am <strong>25. Januar</strong>.</>}</p>
+        <p>{j} fällt er auf einen {wochentag(t)}{rest === 0 ? '.' : rest === 1 ? '. Das ist morgen.' : `. Bis dahin sind es noch ${rest} Tage.`} Das Datum ist jedes Jahr gleich.</p>
+      </Antwort>
+      <section>
+        <h2>Was ist der Gegenteiltag?</h2>
+        <p>Am Gegenteiltag sagst du das Gegenteil von dem, was du meinst, oder machst Dinge anders herum als sonst. Aus „ja“ wird „nein“, aus „links“ wird „rechts“. Der Tag kommt aus dem englischen Sprachraum und heißt dort Opposite Day.</p>
+        <p>Ein Feiertag ist er nicht, weder in Deutschland noch anderswo. Er ist ein Spaß, vor allem für Kinder.</p>
+      </section>
+      <section>
+        <h2>Woher kommt der Gegenteiltag?</h2>
+        <p>Das ist nicht geklärt. Vermutet wird ein altes Spiel vom Schulhof, bei dem Kinder absichtlich falsch herum antworten. Wer den Tag erfunden und auf den 25. Januar gelegt hat, ist nicht belegt.</p>
+        <p>Auch das Datum ist nur eine Gewohnheit. Die meisten Kalender nennen den 25. Januar. Vereinzelt findet man den 7. Januar oder sogar den 25. jedes Monats. Beim Spiel unter Kindern gilt der Gegenteiltag einfach dann, wenn ihn jemand ausruft.</p>
+        <p className="klein-text">Quellen: <a href="https://www.history.co.uk/articles/when-is-opposite-day-and-what-is-it" rel="noopener">Sky History</a>, <a href={QUELLEN.td.url} rel="noopener">timeanddate.com</a> und <a href="https://en.wikipedia.org/wiki/Opposite_Day" rel="noopener">Wikipedia (englisch)</a>.</p>
+      </section>
+      <section>
+        <h2>Warum kann man den Gegenteiltag nicht ausrufen?</h2>
+        <p>Der Satz „Heute ist Gegenteiltag“ führt in eine Falle. Gilt der Gegenteiltag schon, bedeutet der Satz das Gegenteil, also: Heute ist kein Gegenteiltag. Gilt er noch nicht, ist der Satz falsch.</p>
+        <p>„Heute ist kein Gegenteiltag“ hilft auch nicht weiter. Am Gegenteiltag hieße das, dass er stattfindet. An jedem anderen Tag stimmt der Satz einfach so. Wer ihn hört, kann also nie sicher sein.</p>
+      </section>
+      <section>
+        <h2>Der Gegenteiltag bei SpongeBob</h2>
+        <p>Viele kennen den Tag aus der ersten Staffel von SpongeBob Schwammkopf. Thaddäus will sein Haus verkaufen und braucht dafür ruhige Nachbarn. Also erfindet er einen Gegenteiltag, damit SpongeBob sich einmal still und langweilig benimmt. SpongeBob nimmt die Sache zu ernst und spielt am Ende selbst Thaddäus. In den USA lief die Folge zuerst am 11. September 1999.</p>
+        <p className="klein-text">Quelle: <a href="https://thetvdb.com/series/spongebob-squarepants/episodes/179451" rel="noopener">TheTVDB</a>.</p>
+      </section>
+      <section>
+        <h2>Ideen für den Gegenteiltag</h2>
+        <ul>
+          <li><strong>Beim Essen:</strong> Abends gibt es Müsli, morgens Nudeln.</li>
+          <li><strong>In der Familie:</strong> Die Kinder stellen für eine Stunde die Regeln auf, die Eltern müssen fragen.</li>
+          <li><strong>In Kita und Schule:</strong> Gegensatzpaare raten. Einer sagt „laut“, die anderen antworten „leise“.</li>
+          <li><strong>Beim Anziehen:</strong> Pullover auf links oder zwei verschiedene Socken.</li>
+          <li><strong>Mit Freunden:</strong> Zehn Minuten nur das Gegenteil sagen. Wer sich verspricht, scheidet aus.</li>
+        </ul>
+        <p>Sag vorher Bescheid, dass du mitspielst. Bei Terminen, im Straßenverkehr und bei wichtigen Absprachen lässt du den Spaß besser weg.</p>
+      </section>
+      <section>
+        <h2>Auf welchen Wochentag fällt der Gegenteiltag?</h2>
+        <Tabelle kopf={['Jahr', 'Datum', 'Wochentag']} zeilen={[0, 1, 2, 3, 4].map((n) => [j + n, '25. Januar', wochentag(datum(j + n, 1, 25))])} />
+        <p>Was sonst noch in diesem Monat ansteht, zeigt die Liste der <L zu="/aktionstage/januar/">Aktionstage im Januar</L>.</p>
+      </section>
+      <Fragen liste={[
+        ['Ist heute Gegenteiltag?', rest === 0 ? 'Ja, heute ist der 25. Januar.' : `Nein. Der nächste Gegenteiltag ist am ${voll(t)}.`],
+        ['Ist der Gegenteiltag ein offizieller Tag?', 'Nein. Kein Staat und keine Organisation hat ihn beschlossen. Er steht nur in Kalendern für kuriose Tage.'],
+        ['Wie heißt der Gegenteiltag auf Englisch?', 'Opposite Day, in den USA auch National Opposite Day.'],
+      ]} />
     </>
   },
 }
