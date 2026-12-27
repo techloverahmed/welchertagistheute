@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { datum, differenz, ersterAdvent, heuteInBerlin, iso, istSchaltjahr, kalenderwoche, lesen, mondphase, nterWochentag, ostern, plus, tagDesJahres, wochentag } from '../lib/datum.ts'
 import { feiertage, feiertageAm, KUERZEL } from '../lib/feiertage.ts'
 import { islamisch, islamischeTage, ramadan, ramadanListe } from '../lib/islam.ts'
+import { aktionstageAm, monatsliste } from '../lib/aktionstage.ts'
 
 test('Berliner Tageswechsel im Winter und Sommer', () => {
   assert.equal(iso(heuteInBerlin(new Date('2026-12-23T22:59:59Z'))), '2026-12-23')
@@ -60,4 +61,11 @@ test('Ramadan und islamischer Kalender (Umm al-Qura)', () => {
 })
 test('Karneval', () => {
   assert.deepEqual([2027, 2028, 2029, 2030, 2031, 2032].map((j) => iso(plus(ostern(j), -48))), ['2027-02-08', '2028-02-28', '2029-02-12', '2030-03-04', '2031-02-24', '2032-02-09'])
+})
+test('Aktionstage im Februar', () => {
+  const am = (name: string, j: number) => monatsliste(j, 2).filter((t) => t.eintraege.some((a) => a.name === name)).map((t) => iso(t.datum))
+  assert.deepEqual([2024, 2025, 2026, 2027].map((j) => am('Safer Internet Day', j)), [['2024-02-06'], ['2025-02-11'], ['2026-02-10'], ['2027-02-09']])
+  assert.deepEqual([am('Tag der Seltenen Krankheiten', 2027), am('Tag der Seltenen Krankheiten', 2028)], [['2027-02-28'], ['2028-02-29']])
+  assert.ok(monatsliste(2027, 2).every((t) => t.eintraege.length))
+  assert.equal(aktionstageAm(datum(2027, 3, 1)).some((a) => a.name.includes('Seltenen')), false)
 })

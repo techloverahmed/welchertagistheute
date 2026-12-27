@@ -1,5 +1,6 @@
 import { Aktionen, Antwort, Fragen, L, Tabelle } from '../components/ui'
-import { MONATE, datum, differenz, gleich, iso, jahr, lang, monat, plus, voll, wochentag } from '../lib/datum'
+import { MONATE, datum, differenz, gleich, iso, istSchaltjahr, jahr, lang, monat, plus, voll, wochentag } from '../lib/datum'
+import { festtage } from '../lib/feiertage'
 import { ANZAHL, QUELLEN, aktionstageAm, monatsliste, offiziell } from '../lib/aktionstage'
 import type { Seite } from '../lib/typen'
 
@@ -19,7 +20,7 @@ export const hub: Seite = {
       <section>
         <h2>Die nächsten 14 Tage</h2>
         <Tabelle kopf={['Datum', 'Aktionstage']} zeilen={Array.from({ length: 14 }, (_, i) => plus(d, i + 1)).map((t) => [voll(t), aktionstageAm(t).map((a) => a.name).join(', ') || 'Noch kein geprüfter Eintrag'])} />
-        <p>Den kompletten ersten Monat des Jahres zeigt die Seite <L zu="/aktionstage/januar/">Aktionstage im Januar</L>.{iso(d) >= gegenteiltag.live && <> Mehr über einen besonders bekannten Tag liest du unter <L zu="/aktionstage/gegenteiltag/">Wann ist Gegenteiltag?</L></>}</p>
+        <p>Den kompletten ersten Monat des Jahres zeigt die Seite <L zu="/aktionstage/januar/">Aktionstage im Januar</L>.{iso(d) >= februar.live && <> Danach geht es weiter mit den <L zu="/aktionstage/februar/">Aktionstagen im Februar</L>.</>}{iso(d) >= gegenteiltag.live && <> Mehr über einen besonders bekannten Tag liest du unter <L zu="/aktionstage/gegenteiltag/">Wann ist Gegenteiltag?</L></>}</p>
       </section>
       <section>
         <h2>Welttage der Vereinten Nationen {j}</h2>
@@ -134,6 +135,48 @@ export const gegenteiltag: Seite = {
         ['Ist der Gegenteiltag ein offizieller Tag?', 'Nein. Kein Staat und keine Organisation hat ihn beschlossen. Er steht nur in Kalendern für kuriose Tage.'],
         ['Wie heißt der Gegenteiltag auf Englisch?', 'Opposite Day, in den USA auch National Opposite Day.'],
       ]} />
+    </>
+  },
+}
+
+export const februar: Seite = {
+  pfad: '/aktionstage/februar/', kurz: 'Aktionstage im Februar', hub: '/aktionstage/', live: '2026-12-28',
+  titel: (c) => `Aktionstage im Februar ${jahr(plus(c.heute, 300))}: Liste nach Datum`,
+  beschreibung: () => 'Alle Aktionstage im Februar von Murmeltiertag bis Pokémon-Tag: nach Datum sortiert, mit Herkunft und Quelle für jeden Eintrag.',
+  h1: () => 'Aktionstage im Februar',
+  inhalt: ({ heute }) => {
+    const j = jahr(plus(heute, 300)), tage = monatsliste(j, 2), alle = tage.flatMap((t) => t.eintraege)
+    const feste = festtage(j).filter(([, t]) => t.getUTCMonth() === 1).sort((a, b) => a[1].getTime() - b[1].getTime())
+    const sid = tage.find((t) => t.eintraege.some((a) => a.name === 'Safer Internet Day'))!.datum
+    const schalt = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => j + n).find(istSchaltjahr)
+    return <>
+      <p className="einleitung">Im Februar {j} stehen {alle.length} Aktionstage in unserer Liste, {alle.filter(offiziell).length} davon sind Tage der Vereinten Nationen. Bekannt sind vor allem der Murmeltiertag (2.), der Weltkrebstag (4.), der Welt-Nutella-Tag (5.) und der Tag des Notrufs 112 (11.).</p>
+      <section>
+        <h2>Welttage der Vereinten Nationen im Februar</h2>
+        <Tabelle kopf={['Datum', 'Tag']} zeilen={tage.flatMap(({ datum: t, eintraege }) => eintraege.filter(offiziell).map((a) => [`${wochentag(t).slice(0, 2)},\u00a0${t.getUTCDate()}.\u00a02.`, a.name]))} />
+      </section>
+      <section>
+        <h2>Valentinstag, Karneval und andere Festtage im Februar {j}</h2>
+        <Tabelle titel="Festtage im Februar" kopf={['Datum', 'Festtag']} zeilen={feste.map(([n, t]) => [`${wochentag(t).slice(0, 2)},\u00a0${t.getUTCDate()}.\u00a02.`, n])} />
+        <p>Arbeitsfrei ist keiner dieser Tage. Wie sich die Karnevalstermine berechnen, steht unter <L zu="/feiertage/karneval/">Wann ist Karneval?</L></p>
+      </section>
+      <section>
+        <h2>Alle Aktionstage im Februar Tag für Tag</h2>
+        {tage.filter((t) => t.eintraege.length).map(({ datum: t, eintraege }) => (
+          <div key={iso(t)} className={`tag-zeile${gleich(t, heute) ? ' jetzt' : ''}`} id={`tag-${t.getUTCDate()}`}>
+            <h3>{t.getUTCDate()}. Februar <span>{wochentag(t)}</span></h3>
+            <Aktionen liste={eintraege} />
+          </div>
+        ))}
+        <p className="klein-text">Weitere Quellen zur Herkunft: <a href="https://www.worldcancerday.org/our-story" rel="noopener">World Cancer Day</a>, <a href="https://www.payback.de/ratgeber/besser-leben/nutella-tag" rel="noopener">PAYBACK Ratgeber</a> (Nutella), <a href="https://en.wikipedia.org/wiki/European_112_Day" rel="noopener">Wikipedia</a> (Notruf 112), <a href="https://better-internet-for-kids.europa.eu/en/events/safer-internet-day-sid-2027" rel="noopener">Better Internet for Kids</a>, <a href="https://www.achse-online.de/fileadmin/user_upload/2026_Hintergrund_Rare_Disease_Day.pdf" rel="noopener">ACHSE</a> (Seltene Krankheiten) und <a href="https://press.pokemon.com/en/Celebrate-Pokemon-Day-on-February-27" rel="noopener">The Pokémon Company</a>.</p>
+      </section>
+      <Fragen liste={[
+        ['Welcher Feiertag ist im Februar?', <>Keiner. Im Februar gibt es in Deutschland keinen gesetzlichen Feiertag. Der nächste nach Neujahr und Heilige Drei Könige steht in der <L zu="/feiertage/">Übersicht der Feiertage</L>.</>],
+        [`Wann ist Safer Internet Day ${j}?`, `Am ${voll(sid)}.`],
+        ['Wann ist Valentinstag?', `Immer am 14. Februar. ${j} ist das ein ${wochentag(datum(j, 2, 14))}.`],
+        [`Hat der Februar ${j} 28 oder 29 Tage?`, istSchaltjahr(j) ? `29 Tage, denn ${j} ist ein Schaltjahr.` : `28 Tage. Den nächsten 29. Februar gibt es im Schaltjahr ${schalt}.`],
+      ]} />
+      <p>Den Monat davor findest du unter <L zu="/aktionstage/januar/">Aktionstage im Januar</L>, den Aktionstag von heute in der <L zu="/aktionstage/">Übersicht</L>.</p>
     </>
   },
 }

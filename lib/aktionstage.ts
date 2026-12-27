@@ -1,4 +1,4 @@
-import { datum, nterWochentag } from './datum.ts'
+import { datum, nterWochentag, plus } from './datum.ts'
 
 // Quellen, gegen die jeder Eintrag geprüft wurde.
 export const QUELLEN = {
@@ -62,21 +62,51 @@ const FEST = `
 01-31|kb|Rückwärts-Tag
 01-31|fd|Tag der Straßenkinder
 02-01|kb|Ändere-dein-Passwort-Tag
-02-02|fd|Welttag der Feuchtgebiete
-02-02|fd|Murmeltiertag
+02-02|un|Welttag der Feuchtgebiete|Am 2. Februar 1971 wurde im iranischen Ramsar das Übereinkommen zum Schutz der Feuchtgebiete geschlossen.
+02-02|fd|Murmeltiertag|In Punxsutawney in den USA soll das Murmeltier Phil zeigen, wie lange der Winter noch dauert. Sieht es seinen Schatten, bleibt es sechs Wochen kalt.
+02-03|kb|Tag des Karottenkuchens
 02-04|un|Internationaler Tag der Geschwisterlichkeit aller Menschen
-02-04|fd|Weltkrebstag
-02-05|fd|Welt-Nutella-Tag
+02-04|fd|Weltkrebstag|Er geht auf einen Krebsgipfel am 4. Februar 2000 in Paris zurück. Träger ist die Weltkrebsorganisation UICC.
+02-04|kb|Erzeuge-ein-Vakuum-Tag
+02-05|fd|Welt-Nutella-Tag|Die US-Bloggerin Sara Rosso startete ihn 2007. Inzwischen betreut ihn der Hersteller Ferrero.
 02-06|un|Internationaler Tag gegen weibliche Genitalverstümmelung
+02-06|kb|Tag des Frozen Yogurt
+02-07|kb|Tag der eulerschen Zahl|Die Zahl beginnt mit 2,7. In amerikanischer Schreibweise ist der 7. Februar 2/7.
+02-08|kb|Tag des Koffeins
+02-09|kb|In-der-Badewanne-lesen-Tag
 02-10|un|Welttag der Hülsenfrüchte
+02-10|un|Internationaler Tag des Arabischen Leoparden
+02-10|fd|Tag des Feuerlöschers
 02-11|un|Internationaler Tag der Frauen und Mädchen in der Wissenschaft
-02-11|fd|Europäischer Tag des Notrufs 112
-02-12|fd|Darwin-Tag
-02-13|un|Welttag des Radios
+02-11|fd|Europäischer Tag des Notrufs 112|Das Datum 11.2. enthält die Nummer. Die EU hat den Tag 2009 eingeführt. Die 112 gilt in allen EU-Ländern und ist kostenlos.
+02-11|fd|Welttag der Kranken|Ein Tag der katholischen Kirche, eingeführt von Papst Johannes Paul II.
+02-12|un|Internationaler Tag zur Verhütung von gewalttätigem Extremismus
+02-12|fd|Darwin-Tag|Charles Darwin wurde am 12. Februar 1809 geboren.
+02-12|fd|Tag gegen den Einsatz von Kindersoldaten|Er heißt auch Red Hand Day, nach der roten Hand als Zeichen des Protests.
+02-13|un|Welttag des Radios|Ein Tag der UNESCO. Am 13. Februar 1946 ging das Radio der Vereinten Nationen auf Sendung.
+02-14|fd|Verschenk-ein-Buch-Tag
+02-14|fd|Welt-Mettbrötchen-Tag
+02-15|kb|Geh-Thaddäus-auf-die-Nerven-Tag|Thaddäus ist der genervte Nachbar von SpongeBob Schwammkopf.
+02-16|kb|Tue-einem-Griesgram-einen-Gefallen-Tag
+02-17|un|Tag der Widerstandsfähigkeit des Tourismus
+02-17|kb|Tag des Milchkaffees
+02-18|kb|Tag der fliegenden Milchkuh
+02-19|kb|Tag der Wimpern
 02-20|un|Welttag der sozialen Gerechtigkeit
-02-21|un|Internationaler Tag der Muttersprache
+02-20|kb|Toast-Hawaii-Tag
+02-21|un|Internationaler Tag der Muttersprache|Die UNESCO wirbt an diesem Tag für den Erhalt aller Sprachen.
+02-21|fd|Weltgästeführertag
 02-22|fd|Tag der Weißwurst
+02-22|fd|Thinking Day|Der Tag der Pfadfinderinnen und Pfadfinder. Am 22. Februar hatten Robert und Olave Baden-Powell Geburtstag.
+02-23|kb|Welttag der Waschmaschine
+02-23|fd|Tag des Hundekuchens
+02-24|fd|Welttag der Barkeeper
+02-25|kb|Tag der Schachtelsätze
+02-26|kb|Um-Gottes-willen-Tag
 02-27|fd|Tag des Eisbären
+02-27|kb|Pokémon-Tag|Am 27. Februar 1996 erschienen in Japan die ersten Pokémon-Spiele für den Game Boy.
+02-28|kb|Tag der Zahnfee
+02-29|kb|Schalttag|Den 29. Februar gibt es nur in Schaltjahren.
 03-01|un|Tag gegen Diskriminierung
 03-03|un|Welttag des Artenschutzes
 03-08|un|Internationaler Frauentag
@@ -238,6 +268,9 @@ export function aktionstageAm(d: Date): Aktionstag[] {
   for (const [m, wt, n, name] of BEWEGLICH) {
     if (nterWochentag(d.getUTCFullYear(), m, wt, n).getTime() === d.getTime()) liste.push({ name, quelle: 'un' })
   }
+  // Safer Internet Day: Dienstag zwischen dem 6. und 12. Februar
+  if (d.getUTCMonth() === 1 && d.getUTCDay() === 2 && d.getUTCDate() >= 6 && d.getUTCDate() <= 12) liste.push({ name: 'Safer Internet Day', quelle: 'fd', text: 'Ein EU-Projekt startete ihn 2004. Heute wirbt er weltweit für mehr Sicherheit im Netz, das Datum wechselt jedes Jahr.' })
+  if (d.getUTCMonth() === 1 && plus(d, 1).getUTCDate() === 1) liste.push({ name: 'Tag der Seltenen Krankheiten', quelle: 'fd', text: 'Immer am letzten Tag im Februar. Zum ersten Mal fand er am 29. Februar 2008 statt, dem seltensten Tag im Kalender.' })
   return liste.sort((a, b) => Number(offiziell(b)) - Number(offiziell(a)))
 }
 
@@ -246,4 +279,4 @@ export function monatsliste(j: number, m: number) {
   const tage = new Date(Date.UTC(j, m, 0)).getUTCDate()
   return Array.from({ length: tage }, (_, i) => datum(j, m, i + 1)).map((d) => ({ datum: d, eintraege: aktionstageAm(d) }))
 }
-export const ANZAHL = FEST.length + BEWEGLICH.length
+export const ANZAHL = FEST.length + BEWEGLICH.length + 2
