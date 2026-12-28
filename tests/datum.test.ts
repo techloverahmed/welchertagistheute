@@ -4,6 +4,7 @@ import { datum, differenz, ersterAdvent, heuteInBerlin, iso, istSchaltjahr, kale
 import { feiertage, feiertageAm, KUERZEL } from '../lib/feiertage.ts'
 import { islamisch, islamischeTage, ramadan, ramadanListe } from '../lib/islam.ts'
 import { aktionstageAm, monatsliste } from '../lib/aktionstage.ts'
+import { langeWochenenden, lohnend } from '../lib/bruecken.ts'
 
 test('Berliner Tageswechsel im Winter und Sommer', () => {
   assert.equal(iso(heuteInBerlin(new Date('2026-12-23T22:59:59Z'))), '2026-12-23')
@@ -68,4 +69,11 @@ test('Aktionstage im Februar', () => {
   assert.deepEqual([am('Tag der Seltenen Krankheiten', 2027), am('Tag der Seltenen Krankheiten', 2028)], [['2027-02-28'], ['2028-02-29']])
   assert.ok(monatsliste(2027, 2).every((t) => t.eintraege.length))
   assert.equal(aktionstageAm(datum(2027, 3, 1)).some((a) => a.name.includes('Seltenen')), false)
+})
+test('Brückentage 2027', () => {
+  const kurz = (land: 'NI' | 'BY' | 'SN') => lohnend(2027, land).map((b) => `${b.urlaub.length}:${b.tage}:${iso(b.von)}`)
+  for (const x of ['8:16:2027-03-20', '1:4:2027-05-06', '6:12:2027-05-06']) assert.ok(kurz('NI').includes(x), x)
+  assert.ok(kurz('BY').includes('8:16:2027-05-15') && !kurz('NI').includes('8:16:2027-05-15'))
+  assert.ok(kurz('SN').includes('2:5:2027-11-13'))
+  assert.deepEqual(langeWochenenden(2027, 'NI').map((b) => iso(b.von)), ['2027-01-01', '2027-03-26', '2027-05-15'])
 })

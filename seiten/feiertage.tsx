@@ -1,6 +1,7 @@
 import { Antwort, Fragen, L, Tabelle, Zeit, inTagen } from '../components/ui'
 import { datum, differenz, gleich, iso, jahr, kurz, lang, ostern, plus, voll, wochentag } from '../lib/datum'
 import { KUERZEL, LAENDER, bundesweit, feiertage, feiertageAT, feiertageAm, festtageAm, kommende, wo } from '../lib/feiertage'
+import { brueckentage } from './ratgeber'
 import type { Seite } from '../lib/typen'
 
 const QuelleFeiertage = () => <p className="klein-text">Abgeglichen mit den Übersichten des <a href="https://www.dgb.de/service/ratgeber/feiertage/" rel="noopener">DGB</a> und von <a href="https://www.kalenderpedia.de/feiertage/feiertage-2027.html" rel="noopener">Kalenderpedia</a>. Wie wir rechnen, steht unter <L zu="/methodik/">Quellen und Methodik</L>.</p>
@@ -114,7 +115,7 @@ export const jahr2027: Seite = {
   titel: () => 'Feiertage 2027: Termine und Brückentage',
   beschreibung: () => 'Alle gesetzlichen Feiertage 2027 nach Bundesland mit Wochentag, den besten Brückentagen und Kalender-Download als ICS-Datei.',
   h1: () => 'Gesetzliche Feiertage 2027',
-  inhalt: () => {
+  inhalt: ({ heute }) => {
     const liste = feiertage(2027)
     const we = liste.filter((f) => bundesweit(f) && f.datum.getUTCDay() % 6 === 0)
     return <>
@@ -137,6 +138,7 @@ export const jahr2027: Seite = {
         <p>Am meisten lohnt sich 2027 die Zeit um Christi Himmelfahrt und Pfingsten: Mit sechs Urlaubstagen sind zwölf Tage am Stück frei. Gerechnet ist mit einer Arbeitswoche von Montag bis Freitag.</p>
         <Tabelle kopf={['Anlass', 'Urlaub nehmen', 'Urlaubstage', 'Frei am Stück', 'Freie Tage', 'Wo']} zeilen={BRUECKEN.map((b) => [...b])} />
         <p>Du planst andere Termine? Der <L zu="/datumsrechner/">Datumsrechner</L> zählt die Tage von Montag bis Freitag zwischen zwei Daten.</p>
+        {iso(heute) >= brueckentage.live && <p>Für dein Bundesland einzeln berechnet: <L zu="/ratgeber/brueckentage-2027/">Brückentage 2027 optimal nutzen</L>.</p>}
       </section>
       <section>
         <h2>Wie viele Feiertage fallen 2027 auf einen Arbeitstag?</h2>

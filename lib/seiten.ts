@@ -6,6 +6,7 @@ import { datumsrechner } from '../seiten/rechner'
 import * as feiertage from '../seiten/feiertage'
 import * as aktionstage from '../seiten/aktionstage'
 import * as zaehler from '../seiten/zaehler'
+import * as ratgeber from '../seiten/ratgeber'
 import * as recht from '../seiten/recht'
 
 // Neue Seite veröffentlichen: hier eintragen. Das Feld `live` der Seite steuert, ab wann
@@ -15,6 +16,7 @@ export const ALLE: Seite[] = [
   feiertage.hub, feiertage.heuteFeiertag, feiertage.jahr2027, feiertage.silvester, feiertage.karneval,
   aktionstage.hub, aktionstage.januar, aktionstage.februar, aktionstage.gegenteiltag,
   zaehler.hub, zaehler.dschungelcamp, zaehler.ramadan,
+  ratgeber.brueckentage,
   recht.ueberUns, recht.methodik, recht.datenschutz,
   ...(betreiberVollstaendig ? [recht.impressum] : []),
 ]

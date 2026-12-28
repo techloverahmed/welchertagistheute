@@ -6,7 +6,7 @@ import { SITE } from '../lib/site'
 export const dynamic = 'force-dynamic'
 
 // Seiten, deren Inhalt sich nicht täglich ändert, behalten ihr Veröffentlichungsdatum.
-const FEST = ['/feiertage/2027/', '/ueber-uns/', '/methodik/', '/impressum/', '/datenschutz/']
+const FEST = ['/feiertage/2027/', '/ratgeber/brueckentage-2027/', '/ueber-uns/', '/methodik/', '/impressum/', '/datenschutz/']
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const heute = iso(heuteInBerlin())
