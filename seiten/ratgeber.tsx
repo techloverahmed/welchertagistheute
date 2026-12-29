@@ -1,7 +1,8 @@
 import { Fragen, L, Tabelle } from '../components/ui'
-import { iso, lang, monat, voll, wochentag } from '../lib/datum'
+import { datum, iso, lang, monat, voll, wochentag } from '../lib/datum'
 import { type Block, langeWochenenden, lohnend } from '../lib/bruecken'
 import { KUERZEL, LAENDER, bundesweit, feiertage, type Land } from '../lib/feiertage'
+import { sonne, uhrzeit } from '../lib/sonne'
 import type { Seite } from '../lib/typen'
 
 /** „7. und 10. bis 14. Mai“: Urlaubstage zu lesbaren Gruppen zusammenfassen, Wochenenden trennen nicht. */
@@ -77,6 +78,78 @@ export const brueckentage: Seite = {
       ]} />
       <p>Alle Termine mit Kalender-Download stehen unter <L zu="/feiertage/2027/">Gesetzliche Feiertage 2027</L>. Eigene Zeiträume rechnest du mit dem <L zu="/datumsrechner/">Datumsrechner</L> aus.</p>
       <p className="klein-text">Selbst berechnet nach den Feiertagsgesetzen der Länder, Stand {lang(new Date(Date.UTC(2026, 11, 28)))}. In Sachsen und Thüringen ist Fronleichnam in einzelnen Gemeinden frei, das ist hier nicht eingerechnet.</p>
+    </>
+  },
+}
+
+// Breite und Länge der Stadtmitte
+const STAEDTE: [string, number, number][] = [['Berlin', 52.52, 13.41], ['Hamburg', 53.55, 9.99], ['Köln', 50.94, 6.96], ['Frankfurt', 50.11, 8.68], ['Stuttgart', 48.78, 9.18], ['München', 48.14, 11.58]]
+
+export const ramadan2027: Seite = {
+  pfad: '/ratgeber/ramadan-2027/', kurz: 'Ramadan 2027', hub: '/tageszaehler/ramadan/', live: '2026-12-30',
+  titel: () => 'Ramadan 2027: Beginn, Ende und Fastentage',
+  beschreibung: () => 'Ramadan 2027 beginnt voraussichtlich am 8. Februar und endet am 8. oder 9. März. Mit Fastenzeiten für sechs deutsche Städte und Regeln zum Ramadanfest.',
+  h1: () => 'Ramadan 2027: Beginn, Ende und Fastentage',
+  inhalt: () => {
+    const tage = [datum(2027, 2, 8), datum(2027, 2, 22), datum(2027, 3, 8)]
+    const dauer = (d: Date, b: number, l: number) => {
+      const m = Math.round((sonne(d, b, l).abends.getTime() - sonne(d, b, l, -18).morgens.getTime()) / 60_000)
+      return `${Math.floor(m / 60)}\u00a0Std. ${m % 60}\u00a0Min.`
+    }
+    return <>
+      <p className="einleitung">Der Ramadan 2027 beginnt voraussichtlich am <strong>Montag, 8. Februar</strong>. Der letzte Fastentag ist nach den meisten Kalendern <strong>Montag, der 8. März</strong>. Danach folgt ab Dienstag, 9. März, das Ramadanfest. Gemeinden, die auf die Mondsichel warten, fasten womöglich einen Tag länger.</p>
+      <section>
+        <h2>Die wichtigsten Termine im Ramadan 2027</h2>
+        <Tabelle titel="Termine im Ramadan 2027" kopf={['Termin', 'Datum']} zeilen={[
+          ['Erstes Tarawih-Gebet', 'So, 7. Februar, abends'],
+          [<strong key="1">Erster Fastentag</strong>, 'Mo, 8. Februar'],
+          ['Nacht der Bestimmung (Lailat al-Qadr)', 'Fr, 5. März, abends'],
+          [<strong key="2">Letzter Fastentag</strong>, <>Mo, 8. März<small>bei 30 Tagen: Di, 9. März</small></>],
+          [<strong key="3">Ramadanfest (Zuckerfest)</strong>, <>Di, 9. bis Do, 11. März<small>bei 30 Tagen: Mi, 10. bis Fr, 12. März</small></>],
+        ]} />
+        <p>Der wievielte Fastentag gerade ist, zeigt dir der <L zu="/tageszaehler/ramadan/">Ramadan-Tageszähler</L>. Dort steht auch der Kalender mit allen Tagen.</p>
+      </section>
+      <section>
+        <h2>29 oder 30 Tage: warum das Ende noch offen ist</h2>
+        <p>Der Beginn ist recht sicher. Neumond ist am Samstag, 6. Februar 2027, um 16:56 Uhr. Am Sonntagabend ist die neue Sichel also gut einen Tag alt und bei klarem Himmel zu sehen.</p>
+        <p>Beim Ende ist es anders. Der nächste Neumond ist am Montag, 8. März, um 10:29 Uhr. Am selben Abend ist der Mond erst rund acht Stunden alt. So eine junge Sichel ist mit bloßem Auge nicht zu erkennen.</p>
+        <Tabelle titel="Kalender und Mondsichtung" kopf={['So wird bestimmt', 'Fest ab']} zeilen={[
+          [<>Kalender im Voraus<small>zum Beispiel Diyanet und Umm al-Qura, 29 Fastentage</small></>, '9.\u00a0März'],
+          [<>Sichtung der Mondsichel<small>mit bloßem Auge, 30 Fastentage</small></>, '10.\u00a0März'],
+        ]} />
+        <p>Für die Mondsichtung ist das unsere Folgerung aus den Neumondzeiten. Auch Medien in den Emiraten nennen beide Daten. Richte dich nach deiner Moscheegemeinde, sie gibt den Termin rechtzeitig bekannt.</p>
+        <p className="klein-text">Quellen: Neumond nach <a href="https://www.sterngucker.de/mond/mondkalender-2027/" rel="noopener">sterngucker.de</a>, Kalender nach <a href="https://webspace.science.uu.nl/~gent0113/islam/ummalqura_principal.htm" rel="noopener">Universität Utrecht</a> und <a href="https://www.milliyet.com.tr/ramazan/29-gunluk-ramazan-ne-zaman-basliyor-2027-ramazan-ayinin-ilk-sahur-kadir-gecesi-ve-bayram-tarihleri-7726082" rel="noopener">Milliyet</a> (Diyanet), beide Festdaten bei <a href="https://gulfnews.com/uae/when-will-ramadan-2027-begin-uae-astronomers-share-latest-moon-sighting-forecasts-1.500705567" rel="noopener">Gulf News</a>.</p>
+      </section>
+      <section>
+        <h2>Wie lange wird 2027 am Tag gefastet?</h2>
+        <p>Am Anfang gut elf Stunden, am Ende gut dreizehn. Gefastet wird von der Morgendämmerung bis zum Sonnenuntergang, und die Tage werden im Februar schnell länger.</p>
+        {tage.map((t, i) => <div key={i}>
+          <h3>{['Erster Fastentag', 'Mitte des Ramadan', 'Letzter Fastentag'][i]}: {lang(t)}</h3>
+          <Tabelle titel={`Fastenzeiten am ${lang(t)}`} kopf={['Stadt', 'Beginn', 'Ende', 'Dauer']} zeilen={STAEDTE.map(([n, b, l]) => [n, uhrzeit(sonne(t, b, l, -18).morgens), uhrzeit(sonne(t, b, l).abends), dauer(t, b, l)])} />
+        </div>)}
+        <p>Die Zeiten sind berechnet. Beginn ist der Moment, in dem die Sonne 18 Grad unter dem Horizont steht. Manche Moscheen nehmen einen anderen Winkel oder rechnen ein paar Minuten Sicherheit dazu. Zum Fasten gilt deshalb der Gebetskalender deiner Moschee.</p>
+      </section>
+      <section>
+        <h2>Haben Schüler und Beschäftigte am Zuckerfest frei?</h2>
+        <p>Das Ramadanfest ist in keinem Bundesland ein gesetzlicher Feiertag. Muslimische Kinder können sich aber für das Fest vom Unterricht befreien lassen. Die Regeln macht jedes Land selbst:</p>
+        <ul>
+          <li><strong>Hamburg:</strong> ein freier Tag auf Antrag, wahlweise am 9. oder 10. März 2027.</li>
+          <li><strong>Bremen:</strong> Als Festtag ist der 9. März 2027 genannt. An den Feiertagen der eigenen Religion sind Schüler befreit.</li>
+          <li><strong>Berlin:</strong> Schüler können an religiösen Feiertagen ihres Bekenntnisses befreit werden. Beschäftigte sollen einen Gottesdienst besuchen können, wenn keine dringenden betrieblichen Gründe dagegensprechen.</li>
+        </ul>
+        <p>In den anderen Ländern fragst du am besten früh in der Schule nach. Im Job hilft meist ein Urlaubstag. Weil das genaue Datum wechseln kann, kläre am besten beide Tage ab.</p>
+        <p className="klein-text">Quellen: <a href="https://www.bs27-hamburg.de/files/aid/inhalt/dokumente/berufsschule/Feiertagsregelung%202026-2027%20-%20Anlage.pdf" rel="noopener">Hamburger Feiertagsregelung 2026/27</a>, <a href="https://www.bildung.bremen.de/sixcms/media.php/13/11252-Mitteilung%2B46-2026.pdf" rel="noopener">Bildungsbehörde Bremen</a>, <a href="https://www.berlin.de/sen/inneres/buerger-und-staat/verfassungs-und-verwaltungsrecht/artikel.1435639.php" rel="noopener">Land Berlin</a>.</p>
+      </section>
+      <section>
+        <h2>Ramadan und Karneval am selben Tag</h2>
+        <p>2027 fällt der erste Fastentag auf den Rosenmontag. Zwei Tage später, am Aschermittwoch, beginnt auch die christliche Fastenzeit. Der Ramadan rückt jedes Jahr um etwa elf Tage nach vorn, 2028 beginnt er voraussichtlich schon am 28. Januar.</p>
+      </section>
+      <Fragen liste={[
+        ['Wann fängt Ramadan 2027 in Deutschland an?', 'Voraussichtlich am Montag, 8. Februar 2027. Das erste Fasten beginnt an diesem Morgen mit der Dämmerung.'],
+        ['Wann ist Ramadan 2027 zu Ende?', 'Nach den meisten Kalendern mit dem Sonnenuntergang am Montag, 8. März. Bei 30 Fastentagen ist es Dienstag, der 9. März.'],
+        ['Wann ist Zuckerfest 2027?', 'Voraussichtlich vom 9. bis 11. März 2027. Wer nach Mondsichtung geht, feiert womöglich erst ab dem 10. März.'],
+        ['Was wünscht man zum Ramadan?', '„Ramadan Mubarak“ oder „Ramadan Karim“, auf Deutsch etwa „Gesegneten Ramadan“. Zum Fest sagt man „Eid Mubarak“ oder auf Türkisch „Bayramınız kutlu olsun“.'],
+      ]} />
     </>
   },
 }

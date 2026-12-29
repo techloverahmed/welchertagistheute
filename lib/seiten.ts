@@ -16,7 +16,7 @@ export const ALLE: Seite[] = [
   feiertage.hub, feiertage.heuteFeiertag, feiertage.jahr2027, feiertage.silvester, feiertage.karneval,
   aktionstage.hub, aktionstage.januar, aktionstage.februar, aktionstage.gegenteiltag,
   zaehler.hub, zaehler.dschungelcamp, zaehler.ramadan,
-  ratgeber.brueckentage,
+  ratgeber.brueckentage, ratgeber.ramadan2027,
   recht.ueberUns, recht.methodik, recht.datenschutz,
   ...(betreiberVollstaendig ? [recht.impressum] : []),
 ]
@@ -31,5 +31,5 @@ export function verwandte(s: Seite) {
   const live = ALLE.filter((x) => istLive(x) && x.pfad !== s.pfad)
   if (HEUTE_SILO.includes(s.pfad)) return live.filter((x) => HEUTE_SILO.includes(x.pfad) || x.pfad === '/feiertage/heute/')
   const hub = s.hub ?? s.pfad
-  return live.filter((x) => x.pfad === hub || x.hub === hub)
+  return live.filter((x) => x.pfad === hub || x.hub === hub || x.hub === s.pfad)
 }

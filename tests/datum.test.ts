@@ -5,6 +5,7 @@ import { feiertage, feiertageAm, KUERZEL } from '../lib/feiertage.ts'
 import { islamisch, islamischeTage, ramadan, ramadanListe } from '../lib/islam.ts'
 import { aktionstageAm, monatsliste } from '../lib/aktionstage.ts'
 import { langeWochenenden, lohnend } from '../lib/bruecken.ts'
+import { sonne, uhrzeit } from '../lib/sonne.ts'
 
 test('Berliner Tageswechsel im Winter und Sommer', () => {
   assert.equal(iso(heuteInBerlin(new Date('2026-12-23T22:59:59Z'))), '2026-12-23')
@@ -76,4 +77,12 @@ test('Brückentage 2027', () => {
   assert.ok(kurz('BY').includes('8:16:2027-05-15') && !kurz('NI').includes('8:16:2027-05-15'))
   assert.ok(kurz('SN').includes('2:5:2027-11-13'))
   assert.deepEqual(langeWochenenden(2027, 'NI').map((b) => iso(b.von)), ['2027-01-01', '2027-03-26', '2027-05-15'])
+})
+test('Sonnenzeiten Berlin', () => {
+  // Vergleichswerte: Ramadan-Kalender 2027 für Berlin (18 Grad), halaltrip.com
+  for (const [t, m, a] of [['2027-02-08', '05:40', '17:05'], ['2027-02-22', '05:15', '17:32']] as const) {
+    const d = new Date(t + 'T00:00Z'), min = (x: string) => Number(x.slice(0, 2)) * 60 + Number(x.slice(3))
+    assert.ok(Math.abs(min(uhrzeit(sonne(d, 52.52, 13.41, -18).morgens)) - min(m)) <= 2)
+    assert.ok(Math.abs(min(uhrzeit(sonne(d, 52.52, 13.41).abends)) - min(a)) <= 2)
+  }
 })

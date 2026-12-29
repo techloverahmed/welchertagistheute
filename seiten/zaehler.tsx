@@ -1,6 +1,7 @@
 import { Antwort, Fragen, L, Tabelle, inTagen } from '../components/ui'
 import { datum, differenz, ersterAdvent, gleich, iso, istSchaltjahr, jahr, kurz, lang, ostern, plus, voll, wochentag } from '../lib/datum'
 import { islamisch, islamischLang, islamischeTage, islamischerTag, ramadan as ramadanAb, ramadanListe } from '../lib/islam'
+import { ramadan2027 } from './ratgeber'
 import type { Seite } from '../lib/typen'
 
 const DC = { start: datum(2027, 1, 28), finale: datum(2027, 2, 14), folgen: 18 }
@@ -117,6 +118,7 @@ export const ramadan: Seite = {
         <Tabelle kopf={['Tag', 'Datum', 'Hinweis']} zeilen={Array.from({ length: r.laenge }, (_, k) => { const t = plus(r.start, k); return [gleich(t, d) ? <strong key="t">Tag {k + 1} (heute)</strong> : `Tag\u00a0${k + 1}`, `${wochentag(t).slice(0, 2)},\u00a0${kurz(t)}`, k === 0 ? 'Erster Fastentag' : k === 25 ? 'Am Abend beginnt die Nacht der Bestimmung' : k === r.laenge - 1 ? 'Letzter Fastentag' : ''] })} />
         <p>Danach folgt das Ramadanfest, auch Zuckerfest genannt, vom {lang(r.fest)} bis {lang(plus(r.fest, 2))}. Ein islamischer Monat hat 29 oder 30 Tage. {r.laenge === 29 ? 'Wird die Mondsichel am 29. Abend nicht gesehen, fasten manche Gemeinden einen Tag länger.' : 'Wird die Mondsichel schon am 29. Abend gesehen, endet das Fasten in manchen Gemeinden einen Tag früher.'}</p>
         <p className="klein-text">Berechnet nach dem <a href="https://webspace.science.uu.nl/~gent0113/islam/ummalqura_principal.htm" rel="noopener">Umm-al-Qura-Kalender</a> (Universität Utrecht). Für 2027 nennt auch der <a href="https://www.milliyet.com.tr/ramazan/29-gunluk-ramazan-ne-zaman-basliyor-2027-ramazan-ayinin-ilk-sahur-kadir-gecesi-ve-bayram-tarihleri-7726082" rel="noopener">Kalender der türkischen Religionsbehörde Diyanet</a> den 8. Februar bis 8. März.</p>
+        {iso(d) >= ramadan2027.live && r.jahr === 2027 && <p>Fastenzeiten für sechs Städte und die Frage, ob es 29 oder 30 Tage werden: <L zu="/ratgeber/ramadan-2027/">Ramadan 2027 im Detail</L>.</p>}
       </section>
       <section>
         <h2>Welcher Tag ist heute im islamischen Kalender?</h2>
