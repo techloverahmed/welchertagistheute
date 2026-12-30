@@ -16,7 +16,7 @@ export const ALLE: Seite[] = [
   feiertage.hub, feiertage.heuteFeiertag, feiertage.jahr2027, feiertage.silvester, feiertage.karneval,
   aktionstage.hub, aktionstage.januar, aktionstage.februar, aktionstage.gegenteiltag,
   zaehler.hub, zaehler.dschungelcamp, zaehler.ramadan,
-  ratgeber.brueckentage, ratgeber.ramadan2027,
+  ratgeber.brueckentage, ratgeber.ramadan2027, ratgeber.narrenzeit,
   recht.ueberUns, recht.methodik, recht.datenschutz,
   ...(betreiberVollstaendig ? [recht.impressum] : []),
 ]

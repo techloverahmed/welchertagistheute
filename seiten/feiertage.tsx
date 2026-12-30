@@ -1,7 +1,7 @@
 import { Antwort, Fragen, L, Tabelle, Zeit, inTagen } from '../components/ui'
 import { datum, differenz, gleich, iso, jahr, kurz, lang, ostern, plus, voll, wochentag } from '../lib/datum'
 import { KUERZEL, LAENDER, bundesweit, feiertage, feiertageAT, feiertageAm, festtageAm, kommende, wo } from '../lib/feiertage'
-import { brueckentage } from './ratgeber'
+import { brueckentage, narrenzeit } from './ratgeber'
 import type { Seite } from '../lib/typen'
 
 const QuelleFeiertage = () => <p className="klein-text">Abgeglichen mit den Übersichten des <a href="https://www.dgb.de/service/ratgeber/feiertage/" rel="noopener">DGB</a> und von <a href="https://www.kalenderpedia.de/feiertage/feiertage-2027.html" rel="noopener">Kalenderpedia</a>. Wie wir rechnen, steht unter <L zu="/methodik/">Quellen und Methodik</L>.</p>
@@ -200,7 +200,7 @@ const NAERRISCH: [number, string, string][] = [
   [-46, 'Aschermittwoch', 'Karneval ist vorbei, die Fastenzeit beginnt'],
 ]
 /** Karneval des Jahres, ab Aschermittwoch der des nächsten Jahres. */
-function karnevalStand(d: Date) {
+export function karnevalStand(d: Date) {
   const j = d < plus(ostern(jahr(d)), -46) ? jahr(d) : jahr(d) + 1, o = ostern(j)
   return { j, o, weiber: plus(o, -52), rosen: plus(o, -48), ascher: plus(o, -46), heute: NAERRISCH.find(([n]) => gleich(plus(o, n), d))?.[1] }
 }
@@ -244,7 +244,7 @@ export const karneval: Seite = {
       <section>
         <h2>Was bedeutet Karneval?</h2>
         <p>Karneval ist das Feiern vor der Fastenzeit, die am Aschermittwoch beginnt und bis Ostern dauert. Das Wort kommt vermutlich vom lateinischen „carne vale“ oder „carne levare“, also etwa „Fleisch, leb wohl“ oder „Fleisch wegnehmen“. Sicher ist die Herkunft nicht.</p>
-        <p>Karneval sagt man vor allem im Rheinland. In Bayern, Österreich und Sachsen heißt es meist Fasching, im Südwesten und in Mainz Fastnacht.</p>
+        <p>Karneval sagt man vor allem im Rheinland. In Bayern, Österreich und Sachsen heißt es meist Fasching, im Südwesten und in Mainz Fastnacht.{iso(d) >= narrenzeit.live && <> Karte und Bräuche: <L zu="/ratgeber/karneval-fasching-fastnacht/">Karneval, Fasching oder Fastnacht?</L></>}</p>
         <p className="klein-text">Quellen: <a href="https://www.zdfheute.de/panorama/karneval-fastnacht-begriff-100.html" rel="noopener">ZDFheute</a> und <a href="https://sonntagsblatt.de/artikel/kultur/fasching-karneval-fastnacht-ueber-die-bedeutung-der-verschiedenen-begriffe" rel="noopener">Sonntagsblatt</a>.</p>
       </section>
       <Fragen liste={[

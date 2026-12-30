@@ -1,8 +1,9 @@
 import { Fragen, L, Tabelle } from '../components/ui'
-import { datum, iso, lang, monat, voll, wochentag } from '../lib/datum'
+import { datum, iso, kurz, lang, monat, plus, voll, wochentag } from '../lib/datum'
 import { type Block, langeWochenenden, lohnend } from '../lib/bruecken'
 import { KUERZEL, LAENDER, bundesweit, feiertage, type Land } from '../lib/feiertage'
 import { sonne, uhrzeit } from '../lib/sonne'
+import { karnevalStand } from './feiertage'
 import type { Seite } from '../lib/typen'
 
 /** „7. und 10. bis 14. Mai“: Urlaubstage zu lesbaren Gruppen zusammenfassen, Wochenenden trennen nicht. */
@@ -149,6 +150,89 @@ export const ramadan2027: Seite = {
         ['Wann ist Ramadan 2027 zu Ende?', 'Nach den meisten Kalendern mit dem Sonnenuntergang am Montag, 8. März. Bei 30 Fastentagen ist es Dienstag, der 9. März.'],
         ['Wann ist Zuckerfest 2027?', 'Voraussichtlich vom 9. bis 11. März 2027. Wer nach Mondsichtung geht, feiert womöglich erst ab dem 10. März.'],
         ['Was wünscht man zum Ramadan?', '„Ramadan Mubarak“ oder „Ramadan Karim“, auf Deutsch etwa „Gesegneten Ramadan“. Zum Fest sagt man „Eid Mubarak“ oder auf Türkisch „Bayramınız kutlu olsun“.'],
+      ]} />
+    </>
+  },
+}
+
+// Kachel im Raster (Spalte, Zeile), Name im Kürzel-Feld, vorherrschender Begriff, Einzelheiten
+const NARREN: [Land, number, number, '' | 'Karneval' | 'Fastnacht' | 'Fasching', string][] = [
+  ['BW', 3, 4, 'Fastnacht', 'Schwäbisch-alemannisch „Fasnet“, im Norden auch „Fasnacht“'],
+  ['BY', 4, 4, 'Fasching', 'In Franken auch „Fasenacht“, in Bayerisch-Schwaben „Fasnet“'],
+  ['BE', 4, 2, 'Karneval', 'Ruf: „Heijo“'],
+  ['BB', 5, 2, 'Fasching', 'Karneval ist ebenso üblich, viel gefeiert wird in Cottbus'],
+  ['HB', 1, 2, 'Karneval', 'Seit 1986 als Samba-Karneval, Ruf: „Ahoi“'],
+  ['HH', 3, 1, '', 'Im Umland gibt es den Brauch „Faslam“'],
+  ['HE', 2, 3, 'Fastnacht', 'Auch „Fassenacht“, Ruf: „Helau“'],
+  ['MV', 4, 1, '', 'In unseren Quellen nicht genannt'],
+  ['NI', 2, 2, 'Karneval', 'Zum Beispiel in Braunschweig und Osnabrück'],
+  ['NW', 1, 3, 'Karneval', 'Köln ruft „Alaaf“, Düsseldorf „Helau“'],
+  ['RP', 2, 4, 'Fastnacht', 'In Mainz „Fassenacht“ mit „Helau“, am Rhein weiter nördlich Karneval'],
+  ['SL', 1, 4, 'Fastnacht', 'Auch „Faasend“, Ruf: „Alleh hopp“'],
+  ['SN', 4, 3, 'Fasching', 'Auch Karneval, bekannt ist der Umzug in Radeburg'],
+  ['ST', 3, 2, 'Karneval', 'Zum Beispiel in Köthen'],
+  ['SH', 2, 1, 'Karneval', 'Hochburg ist Marne'],
+  ['TH', 3, 3, 'Karneval', 'Hochburg ist Wasungen, dort ruft man „Ahoi“'],
+]
+
+export const narrenzeit: Seite = {
+  pfad: '/ratgeber/karneval-fasching-fastnacht/', kurz: 'Karneval, Fasching oder Fastnacht?', hub: '/feiertage/karneval/', live: '2026-12-31',
+  titel: () => 'Karneval, Fasching, Fastnacht: Unterschied und Termine',
+  beschreibung: () => 'Karneval am Rhein, Fastnacht im Südwesten, Fasching in Bayern: Was die Wörter bedeuten, wo man wie sagt und wann es losgeht. Mit Karte und Terminen.',
+  h1: () => 'Karneval, Fasching, Fastnacht: Unterschied und Termine',
+  inhalt: ({ heute }) => {
+    const k = karnevalStand(heute), basel = plus(k.ascher, 5)
+    const kt = (d: Date) => `${wochentag(d).slice(0, 2)},\u00a0${kurz(d)}`
+    return <>
+      <p className="einleitung">Alle drei Wörter meinen dasselbe: das Feiern vor der Fastenzeit. Der Unterschied liegt in der Region und im Brauch. <strong>Karneval</strong> sagt man vor allem am Rhein, <strong>Fastnacht</strong> oder Fasnet im Südwesten, <strong>Fasching</strong> in Bayern, Sachsen und Österreich.</p>
+      <section>
+        <h2>Karte: Wo sagt man was?</h2>
+        <div className="narrenkarte" aria-hidden="true">{NARREN.map(([l, x, y, b]) => <div key={l} className={b.toLowerCase() || 'ohne'} style={{ gridColumn: x, gridRow: y }}><b>{l}</b><span>{b || '–'}</span></div>)}</div>
+        <p className="klein-text">Vereinfachte Karte: Jede Kachel steht für ein Bundesland und zeigt das übliche Wort. In Wirklichkeit verlaufen die Grenzen quer durch die Länder.</p>
+        <Tabelle titel="Begriffe nach Bundesland" kopf={['Bundesland', 'Üblich']} zeilen={NARREN.map(([l, , , b, text]) => [LAENDER[l], <><strong>{b || 'Kein fester Begriff'}</strong><small>{text}</small></>])} />
+        <p className="klein-text">Quellen: <a href="https://archiv.nationalatlas.de/wp-content/art_pdf/Band10_60-61_archiv.pdf" rel="noopener">Nationalatlas Deutschland</a>, <a href="https://www.zdfheute.de/panorama/karneval-fasching-fastnacht-traditionen-session-100.html" rel="noopener">ZDFheute</a>, <a href="https://www.goethe.de/ins/ca/de/kul/loe/mag/21159744.html" rel="noopener">Goethe-Institut</a>, Wikipedia zu <a href="https://de.wikipedia.org/wiki/Karneval,_Fastnacht_und_Fasching" rel="noopener">Begriffen</a> und <a href="https://de.wikipedia.org/wiki/Karnevals-,_Fastnachts-_und_Faschingshochburgen" rel="noopener">Hochburgen</a>.</p>
+      </section>
+      <section>
+        <h2>Was bedeuten die Wörter?</h2>
+        <Tabelle titel="Herkunft der Wörter" kopf={['Wort', 'Herkunft']} zeilen={[
+          [<strong key="1">Karneval</strong>, 'Vermutlich vom lateinischen „carne vale“ oder „carne levare“, also „Fleisch, leb wohl“ oder „Fleisch wegnehmen“. Ganz sicher ist das nicht.'],
+          [<strong key="2">Fastnacht</strong>, 'Von „fasta“ (Fasten) und „naht“ (Vorabend). Gemeint war zuerst nur der Abend vor der Fastenzeit.'],
+          [<strong key="3">Fasching</strong>, 'Vom mittelhochdeutschen „vast-schanc“, dem Ausschank von Alkohol vor der Fastenzeit.'],
+        ]} />
+        <p className="klein-text">Quelle: <a href="https://www.zdfheute.de/panorama/karneval-fastnacht-begriff-100.html" rel="noopener">ZDFheute</a>.</p>
+      </section>
+      <section>
+        <h2>Wie wird wo gefeiert?</h2>
+        <h3>Rheinischer Karneval</h3>
+        <p>Sitzungen, Büttenreden, Garden in Uniform und große Umzüge mit Motivwagen, die sich über die Politik lustig machen. Höhepunkt ist der Rosenmontag. In Köln regiert das Dreigestirn aus Prinz, Bauer und Jungfrau. Am letzten Abend wird der Nubbel verbrannt, eine Strohpuppe.</p>
+        <h3>Schwäbisch-alemannische Fasnet</h3>
+        <p>Hier trägt man ein „Häs“, also ein festes Gewand mit geschnitzter Holzmaske. Beides wird oft über Generationen vererbt. Statt Prunkwagen ziehen Hexen, Teufel und Narren zu Fuß durch die Stadt. Berühmt ist der Narrensprung in Rottweil.</p>
+        <h3>Fasching</h3>
+        <p>Umzüge spielen eine kleinere Rolle. In München gehören vor allem Bälle dazu, in Dietfurt der „Chinesenfasching“ am Donnerstag vor Aschermittwoch.</p>
+      </section>
+      <section>
+        <h2>Wann geht es los und wann ist Schluss?</h2>
+        <p>Im Rheinland beginnt die Session am 11. November um 11:11 Uhr. Im Südwesten startet die Fasnet dagegen meist erst am Dreikönigstag, dem 6. Januar. Die Haupttage richten sich überall nach Ostern:</p>
+        <Tabelle titel={`Termine ${k.j}`} kopf={['Tag', String(k.j)]} zeilen={[
+          [<>Donnerstag<small>Weiberfastnacht, Schmotziger Dunschtig, Unsinniger Donnerstag</small></>, kt(k.weiber)],
+          [<>Montag<small>Rosenmontag, Fasnetsmendig</small></>, kt(k.rosen)],
+          [<>Dienstag<small>Fastnachtsdienstag, Faschingsdienstag, Veilchendienstag</small></>, kt(plus(k.ascher, -1))],
+          [<>Aschermittwoch<small>Ende, außer in Basel und bei der Bauernfasnacht</small></>, kt(k.ascher)],
+          [<>Basler Fasnacht<small>Morgestraich um 4 Uhr früh, sie dauert drei Tage</small></>, kt(basel)],
+        ]} />
+        <p>Alle Tage und die Termine der nächsten Jahre stehen unter <L zu="/feiertage/karneval/">Wann ist Karneval?</L></p>
+      </section>
+      <section>
+        <h2>Warum feiert Basel eine Woche später?</h2>
+        <p>Das ist ein Rest der alten Fastenregel. Früher begann die Fastenzeit später, weil die Sonntage mitzählten. Die Synode von Benevent nahm 1091 die Sonntage vom Fasten aus. Damit es bei 40 Fastentagen blieb, rückte der Beginn nach vorn auf den Aschermittwoch.</p>
+        <p>Basel und einige Orte in Südbaden, der Schweiz und Vorarlberg blieben beim alten Termin. Man nennt ihn dort Alte Fastnacht oder Bauernfasnacht.</p>
+        <p className="klein-text">Quellen: <a href="https://austria-forum.org/af/AustriaWiki/Alte_Fastnacht" rel="noopener">Austria-Forum</a>, <a href="https://www.basel.com/de/basel-besuchen/veranstaltungen/basler-fasnacht" rel="noopener">Basel Tourismus</a> und <a href="https://www.schwarzwald-tourismus.info/erleben/ausflugsziele/alemannische-fastnacht" rel="noopener">Schwarzwald Tourismus</a>.</p>
+      </section>
+      <Fragen liste={[
+        ['Ist Karneval dasselbe wie Fasching?', 'Im Kern ja. Beides ist das Feiern vor der Fastenzeit, mit denselben Haupttagen. Der Name und die Bräuche hängen von der Region ab.'],
+        ['Heißt es Helau oder Alaaf?', 'In Köln ruft man Alaaf, in Düsseldorf, Mainz und Hessen Helau. Wer das verwechselt, fällt auf.'],
+        ['Warum ist die Elf die Narrenzahl?', 'Das ist nicht eindeutig geklärt. Eine Deutung: Die Elf steht für Gleichheit unter der Narrenkappe, eine Eins neben der anderen.'],
+        ['Ist an Fasching schulfrei?', 'Das regelt jedes Bundesland selbst. In einigen gibt es Faschings- oder Winterferien, in anderen legen die Schulen freie Tage fest. Ein gesetzlicher Feiertag ist keiner der Tage.'],
       ]} />
     </>
   },
