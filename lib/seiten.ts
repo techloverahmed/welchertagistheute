@@ -1,7 +1,7 @@
 import { heuteInBerlin, iso } from './datum'
 import { betreiberVollstaendig } from './site'
 import type { Seite } from './typen'
-import { datumHeute, morgenSeite, start, tagDesJahresSeite } from '../seiten/heute'
+import { datumHeute, gesternSeite, morgenSeite, start, tagDesJahresSeite } from '../seiten/heute'
 import { datumsrechner } from '../seiten/rechner'
 import * as feiertage from '../seiten/feiertage'
 import * as aktionstage from '../seiten/aktionstage'
@@ -12,7 +12,7 @@ import * as recht from '../seiten/recht'
 // Neue Seite veröffentlichen: hier eintragen. Das Feld `live` der Seite steuert, ab wann
 // sie erreichbar ist und in Menü, Silo-Links und Sitemap erscheint.
 export const ALLE: Seite[] = [
-  start, datumHeute, tagDesJahresSeite, morgenSeite, datumsrechner,
+  start, datumHeute, tagDesJahresSeite, morgenSeite, gesternSeite, datumsrechner,
   feiertage.hub, feiertage.heuteFeiertag, feiertage.jahr2027, feiertage.silvester, feiertage.karneval,
   aktionstage.hub, aktionstage.januar, aktionstage.februar, aktionstage.gegenteiltag,
   zaehler.hub, zaehler.dschungelcamp, zaehler.ramadan, zaehler.fastenzeit,
@@ -24,7 +24,7 @@ export const ALLE: Seite[] = [
 export const istLive = (s: Seite, heute = heuteInBerlin()) => s.live <= iso(heute)
 export const finde = (pfad: string) => ALLE.find((s) => s.pfad === pfad && istLive(s))
 
-const HEUTE_SILO = ['/', '/datum-heute/', '/tag-des-jahres/', '/morgen/', '/datumsrechner/']
+const HEUTE_SILO = ['/', '/datum-heute/', '/tag-des-jahres/', '/morgen/', '/gestern/', '/datumsrechner/']
 
 /** Verwandte Seiten im selben Silo. */
 export function verwandte(s: Seite) {

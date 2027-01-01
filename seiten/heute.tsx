@@ -38,7 +38,7 @@ export const start: Seite = {
       </section>
       <section>
         <h2>Morgen und nächster Feiertag</h2>
-        <p>Morgen ist {wochentag(morgen)}, der {lang(morgen)}. {feiertagSatz(morgen, 'Morgen')} <L zu="/morgen/">Mehr zum morgigen Tag</L></p>
+        <p>Morgen ist {wochentag(morgen)}, der {lang(morgen)}. {feiertagSatz(morgen, 'Morgen')} <L zu="/morgen/">Mehr zum morgigen Tag</L>{iso(d) >= gesternSeite.live && <> oder zurück: <L zu="/gestern/">Was war gestern?</L></>}</p>
         <p>Der nächste bundesweite Feiertag nach heute ist {n.name} am {voll(n.datum)}, also {inTagen(differenz(d, n.datum))}. <L zu="/feiertage/heute/">Ist heute irgendwo Feiertag?</L></p>
       </section>
       <section>
@@ -209,6 +209,46 @@ export const morgenSeite: Seite = {
         <p>Weiter in die Zukunft rechnet der <L zu="/datumsrechner/">Datumsrechner</L>. Alle freien Tage stehen unter <L zu="/feiertage/">Feiertage in Deutschland</L>.</p>
       </section>
       <div className="paar"><div><h2>Heute</h2><Blatt d={heute} klein /></div><div><h2>Übermorgen</h2><Blatt d={plus(heute, 2)} klein /></div></div>
+    </>
+  },
+}
+
+export const gesternSeite: Seite = {
+  pfad: '/gestern/', kurz: 'Was war gestern?', live: '2027-01-02',
+  titel: (c) => `Was war gestern für ein Tag? ${voll(plus(c.heute, -1))}`,
+  beschreibung: (c) => { const d = plus(c.heute, -1); return `Gestern war ${voll(d)}, Kalenderwoche ${kalenderwoche(d).woche}. Dazu Feiertage und Aktionstage von gestern und ein Rückblick auf die letzten sieben Tage.` },
+  h1: () => 'Was war gestern für ein Tag?',
+  inhalt: ({ heute }) => {
+    const d = plus(heute, -1), f = feiertageAm(d), fest = festtageAm(d).filter((n) => !f.some((x) => x.name === n)), kw = kalenderwoche(d)
+    const vorjahr = datum(jahr(d) - 1, d.getUTCMonth() + 1, Math.min(d.getUTCDate(), d.getUTCMonth() === 1 ? 28 : 31))
+    return <>
+      <Antwort d={d} daten={[['Datum', kurz(d)], ['Kalenderwoche', kw.woche], ['Tag des Jahres', `${tagDesJahres(d)} von ${tageImJahr(jahr(d))}`]]}>
+        <p className="gross">Gestern war <Zeit d={d}><strong>{wochentag(d)}, der {lang(d)}</strong></Zeit>.</p>
+        <p>{fest.length > 0 && `Gestern war ${fest.join(' und ')}. `}{f.length ? f.map((x) => `Gestern war ${x.name}, gesetzlicher Feiertag: ${wo(x)}.`).join(' ') : 'In keinem Bundesland war gestern ein gesetzlicher Feiertag.'}</p>
+      </Antwort>
+      <section>
+        <h2>Welche Aktionstage waren gestern?</h2>
+        <Aktionen liste={aktionstageAm(d)} />
+        <p>Was heute ansteht, zeigt die <L zu="/aktionstage/">Liste der Aktionstage</L>.</p>
+      </section>
+      <section>
+        <h2>Die letzten sieben Tage</h2>
+        <Tabelle titel="Die letzten sieben Tage" kopf={['Wann', 'Tag']} zeilen={[1, 2, 3, 4, 5, 6, 7].map((n) => {
+          const t = plus(heute, -n), name = feiertageAm(t)[0]?.name ?? festtageAm(t)[0] ?? aktionstageAm(t)[0]?.name
+          return [n === 1 ? 'Gestern' : n === 2 ? 'Vorgestern' : n === 7 ? 'Vor einer Woche' : `Vor ${n} Tagen`, <>{voll(t)}{name && <small>{name}</small>}</>]
+        })} />
+        <p>Für ein Datum, das weiter zurückliegt, nimmst du den <L zu="/datumsrechner/">Datumsrechner</L>.</p>
+      </section>
+      <section>
+        <h2>Gestern vor einem Jahr</h2>
+        <p>Der {lang(vorjahr)} war ein {wochentag(vorjahr)}. Dasselbe Datum rückt von Jahr zu Jahr um einen Wochentag weiter, denn 365 Tage sind 52 Wochen und ein Tag. Liegt ein 29. Februar dazwischen, sind es zwei Wochentage.</p>
+      </section>
+      <Fragen liste={[
+        ['Welches Datum war gestern?', `Gestern war der ${kurz(d)}, in der internationalen Schreibweise ${iso(d)}.`],
+        ['Welcher Tag war vorgestern?', `Vorgestern war ${voll(plus(heute, -2))}.`],
+        ['Welcher Tag ist drei Tage nach gestern?', `Das ist übermorgen, also ${voll(plus(heute, 2))}. Ein Tag nach gestern ist heute, zwei Tage danach ist morgen.`],
+      ]} />
+      <p>Zurück zu heute: <L zu="/">Welcher Tag ist heute?</L> Oder einen Schritt weiter: <L zu="/morgen/">Was ist morgen für ein Tag?</L></p>
     </>
   },
 }
