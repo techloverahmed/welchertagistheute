@@ -29,6 +29,7 @@ export const hub: Seite = {
         <Tabelle kopf={['Feiertag', 'Datum', 'Bundesländer']} zeilen={liste.filter((f) => !bundesweit(f)).map((f) => [f.name, `${wochentag(f.datum).slice(0, 2)}, ${kurz(f.datum)}`, <>{wo(f)}{f.hinweis && <small>{f.hinweis}</small>}</>])} />
         <p>In Augsburg ist zusätzlich der 8. August frei. Das Hohe Friedensfest gilt nur im Stadtgebiet.</p>
         {iso(heute) >= karneval.live && <p>Kein gesetzlicher Feiertag, aber in vielen Orten Ausnahmezustand: <L zu="/feiertage/karneval/">Wann ist Karneval?</L></p>}
+        {iso(heute) >= weisserSonntag.live && <p>Eine Woche nach Ostern, nicht arbeitsfrei: <L zu="/feiertage/weisser-sonntag/">Wann ist Weißer Sonntag?</L></p>}
         <p>Mit Brückentagen und Kalender-Download geht es weiter zu den <L zu="/feiertage/2027/">Feiertagen 2027</L>.</p>
       </section>
       <section>
@@ -252,6 +253,60 @@ export const karneval: Seite = {
         [`Wann ist Rosenmontag ${k.j}?`, `Am ${voll(k.rosen)}.`],
         [`Wann ist Aschermittwoch ${k.j}?`, `Am ${voll(k.ascher)}. An diesem Tag ist der Karneval vorbei.`],
         ['Wann beginnt die fünfte Jahreszeit?', 'Am 11. November um 11:11 Uhr. Der Straßenkarneval folgt erst im Februar oder März.'],
+      ]} />
+    </>
+  },
+}
+
+/** Der nächste Weiße Sonntag ab dem Tag d (d eingeschlossen). */
+function weisserStand(d: Date) {
+  const diesJahr = plus(ostern(jahr(d)), 7)
+  const s = d <= diesJahr ? diesJahr : plus(ostern(jahr(d) + 1), 7)
+  return { s, j: jahr(s), rest: differenz(d, s) }
+}
+
+export const weisserSonntag: Seite = {
+  pfad: '/feiertage/weisser-sonntag/', kurz: 'Weißer Sonntag', hub: '/feiertage/', live: '2027-01-03',
+  titel: (c) => `Weißer Sonntag ${weisserStand(c.heute).j}: Datum und Bedeutung`,
+  beschreibung: (c) => { const w = weisserStand(c.heute); return `Weißer Sonntag ${w.j} ist am ${lang(w.s)}, eine Woche nach Ostersonntag. Woher der Name kommt, was die Erstkommunion damit zu tun hat und die nächsten Termine.` },
+  h1: () => 'Wann ist Weißer Sonntag?',
+  inhalt: ({ heute }) => {
+    const { s, j, rest } = weisserStand(heute), o = plus(s, -7)
+    return <>
+      <Antwort d={s} daten={[['Ostersonntag', kurz(o)], ['Weißer Sonntag', kurz(s)], ['Gesetzlich frei', 'nein']]}>
+        <p className="gross">{rest === 0 ? <><strong>Ja, heute ist Weißer Sonntag</strong>, der {lang(s)}.</> : <>Weißer Sonntag {j} ist am <strong>{lang(s)}</strong>.</>}</p>
+        <p>{rest === 0 ? 'Er ist der erste Sonntag nach Ostern.' : `Heute ist nicht Weißer Sonntag. Der nächste ist ${inTagen(rest)}, genau eine Woche nach Ostersonntag.`}</p>
+      </Antwort>
+      <section>
+        <h2>Weißer Sonntag in den nächsten Jahren</h2>
+        <Tabelle kopf={['Weißer Sonntag', 'Ostersonntag']} zeilen={[0, 1, 2, 3, 4, 5].map((n) => { const x = ostern(j + n); return [<strong>{kurz(plus(x, 7))}</strong>, kurz(x)] })} />
+        <p className="klein-text">Selbst berechnet und für 2027 bis 2029 mit <a href="https://www.smart-rechner.de/feiertage/infothek/weisser_sonntag.php" rel="noopener">smart-rechner.de</a> abgeglichen.</p>
+      </section>
+      <section>
+        <h2>Wie wird das Datum berechnet?</h2>
+        <p>Der Weiße Sonntag ist der erste Sonntag nach Ostern. Du nimmst also Ostersonntag und zählst sieben Tage dazu: Für {j} sind das {lang(o)} plus sieben Tage, und du bist beim {lang(s)}.</p>
+        <p>Weil Ostern wandert, wandert der Weiße Sonntag mit. Er liegt frühestens am 29. März und spätestens am 2. Mai.</p>
+      </section>
+      <section>
+        <h2>Woher kommt der Name?</h2>
+        <p>Der Name geht vermutlich auf die weißen Taufgewänder der frühen Christen zurück. Wer in der Osternacht getauft wurde, trug das weiße Gewand noch in der Woche danach, bis zu diesem Sonntag.</p>
+        <p>In der evangelischen Kirche heißt der Tag Quasimodogeniti. In der katholischen Kirche wird er seit dem Jahr 2000 auch als Fest der Barmherzigkeit Gottes begangen. Das geht auf Papst Johannes Paul II. zurück.</p>
+        <p className="klein-text">Quellen: <a href="https://katholisch.at/weissersonntag" rel="noopener">katholisch.at</a> und <a href="https://www.evangelisch.de/inhalte/81373/06-04-2013" rel="noopener">evangelisch.de</a>.</p>
+      </section>
+      <section>
+        <h2>Ist am Weißen Sonntag Erstkommunion?</h2>
+        <p>Traditionell ja, heute aber nicht überall. Der Weiße Sonntag war lange der feste Tag für die Erstkommunion. Seit dem Zweiten Vatikanischen Konzil sind auch andere Termine in der Osterzeit möglich, und viele Gemeinden nutzen das. Den Termin für dein Kind nennt dir die Pfarrgemeinde.</p>
+        <p>In Deutschland gehen die meisten Kinder im dritten Schuljahr zur Erstkommunion, also mit etwa neun Jahren.</p>
+        <p className="klein-text">Quellen: <a href="https://katholisch.at/weissersonntag" rel="noopener">katholisch.at</a> und <a href="https://www.leinetal24.de/welt/viel-mehr-als-nur-weisse-kleider-und-teure-geschenke-erstkommunion-zr-94255083.html" rel="noopener">LeineTal24</a>.</p>
+      </section>
+      <section>
+        <h2>Ist der Weiße Sonntag ein Feiertag?</h2>
+        <p>Er ist ein kirchlicher Festtag, aber in keinem Bundesland ein gesetzlicher Feiertag. Für die meisten ändert das nichts, weil er immer auf einen Sonntag fällt. Auch der Montag danach ist ein normaler Arbeitstag. Der letzte freie Tag rund um Ostern ist Ostermontag, {j} also der {lang(plus(o, 1))}. Alle freien Tage stehen in der <L zu="/feiertage/">Übersicht der Feiertage</L>.</p>
+      </section>
+      <Fragen liste={[
+        ['Ist heute Weißer Sonntag?', rest === 0 ? 'Ja, heute ist Weißer Sonntag.' : `Nein. Der nächste Weiße Sonntag ist am ${lang(s)}.`],
+        ['Ist der Weiße Sonntag vor oder nach Ostern?', 'Nach Ostern, genau eine Woche nach Ostersonntag. Der Sonntag vor Ostern ist Palmsonntag.'],
+        [`Wann ist Weißer Sonntag ${j + 1}?`, `Am ${lang(plus(ostern(j + 1), 7))}.`],
       ]} />
     </>
   },
